@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.eggs/
+*.egg-info/
+
+# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rcheck/
+renv/library/
+renv/staging/
+
+# Data — never commit (3rd party + huge + anonymity)
+data/raw/
+data/loci/
+data/metadata/*.duckdb
+data/metadata/finngen_indices/
+
+# Logs
+logs/
+*.log
+nohup.out
+
+# Background process artefacts
+*.synapse_download_*
+*.part
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets — paranoia (zaten yok)
+.env
+.Renviron
+*.token
+*_token.txt
+SYNAPSE_AUTH_TOKEN
+DECODE_TOKEN
+OPENGWAS_JWT

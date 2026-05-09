@@ -1,0 +1,123 @@
+# Faz 1 pilot için uzman danışman onaylı karar overrides.
+# Kaynak: 2026-05-08 e-posta — uzman danışman değerlendirmesi.
+# Bu dosya analysis_params.yml + data_registry.yml ile birlikte okunur;
+# çakışma durumunda BU dosya geçerli (Faz 1 için).
+
+decision_overrides_for_phase1:
+  sample_overlap:
+    keep_aragam2022_as_discovery: true
+    reason: "maximum CAD power; UKB overlap handled by mandatory replication"
+    tier1_requires_non_ukb_replication: true
+    non_ukb_replication:
+      - cad_finngen_r12         # gerçekten bağımsız Finnish kohort
+    # NOT: cad_cardiogram_2015 (Nikpay) Aragam 'Cardiogram' stream'inde DAHİL,
+    # bu yüzden bağımsız replication kaynağı olarak SAYILMAZ. Raporda
+    # "concordant subset of Aragam" olarak gösterilebilir, Tier 1 kararına etki etmez.
+    nikpay_2015_status: included_in_aragam_not_independent
+    mrlap:
+      required: false
+      run_as_optional_sensitivity_for:
+        - multi_snp_targets
+        - aragam_only_hits
+        - borderline_tier1_candidates
+
+  pqtl_platforms:
+    discovery: ukbppp_pqtl
+    replication: decode_pqtl
+    third_platform_full_screen: false
+    third_platform_shortlist_only: true
+    high_risk_artifact_targets_require:
+      - cross_platform_replication_or_eqtl_support
+      - protein_altering_variant_flag
+      - manual_assay_artifact_review
+
+  cis_windows:
+    strict_kb: 100
+    primary_kb: 500
+    broad_sensitivity_kb: 1000
+    flag_if_lead_outside_strict_window: true
+    require_manual_gene_assignment_if_nearby_genes: true
+
+  instrument_thresholds:
+    primary_p: 5.0e-8
+    relaxed_p: 1.0e-6
+    relaxed_role: hypothesis_generating_only
+    locuswide_mode:
+      enabled: true
+      role: hypothesis_generating_only
+      require_F_gt_10: true
+    clump_r2_primary: 0.001
+    clump_r2_sensitivity: 0.01
+
+  coloc:
+    primary_method: coloc_abf
+    p1: 1.0e-4
+    p2: 1.0e-4
+    p12_primary: 5.0e-6
+    p12_sensitivity:
+      - 1.0e-6
+      - 5.0e-6
+      - 1.0e-5
+      - 1.0e-4
+    strong_pph4: 0.80
+    very_strong_pph4: 0.90
+    min_h4_h3_ratio: 5
+    susie:
+      run_if_ld_available: true
+      primary_evidence_only_if_ld_qc_passes: true
+
+  ld_qc:
+    preferred_ld_for_susie: UKB_EUR_if_available
+    fallback_ld: 1000G_phase3_EUR
+    flag_fallback_ld_as_lower_confidence: true
+    run_dentist: true
+    run_susie_kriging_diagnostic: true
+    fail_susie_if_ld_mismatch_severe: true
+
+  multiple_testing:
+    primary: "BH-FDR across all CAD MR tests"
+    coloc_gated_fdr_primary: false
+    tier1_requires:
+      - cad_mr_q_lt_0.05
+      - coloc_pph4_ge_0.80
+      - h4_h3_ratio_ge_5
+      - non_ukb_replication_same_direction
+
+  hla_abo:
+    exclude_from_primary: false
+    flag_and_penalize: true
+    allow_tier1_only_after_manual_review: true
+    report_in_complex_loci_appendix: true
+
+  trans_pqtl:
+    primary_drug_target_mr: false
+    sensitivity_only_after_cis_screen: true
+    label: network_or_hypothesis_generating
+    never_tier1_without_cis_support: true
+
+  steiger:
+    run: true
+    auto_exclude_if_reverse: false
+    flag_if_reverse: true
+    exclude_if_reverse_and_no_coloc_or_replication: true
+
+  ukb_cardiac_mri:
+    role: mechanistic_support_only
+    causal_replication_evidence: false
+    contributes_to_tier_score: false
+    sample_overlap_flag: high
+
+  drug_annotation:
+    add_sources:
+      - open_targets_tractability
+      - pharos_tdl
+    keep_sources:
+      - chembl
+      - dgidb
+    report:
+      - modality
+      - approved_drug
+      - clinical_candidate
+      - action_type
+      - tractability_bucket
+      - pharos_tdl

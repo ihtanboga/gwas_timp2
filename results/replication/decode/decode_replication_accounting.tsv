@@ -1,0 +1,11 @@
+step	n
+n_genes_evaluated	27
+n_genes_testable	20
+n_genes_pass	12
+n_genes_ok_no_pass	6
+n_genes_not_on_panel	7
+n_genes_allele_or_complex_unresolved	2
+n_aptamers_evaluated	24
+n_aptamers_pass	15
+n_aptamers_ok_no_pass	6
+n_aptamers_failed_harmonization	3

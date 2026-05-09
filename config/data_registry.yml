@@ -1,0 +1,262 @@
+project:
+  name: cardioproteome_drug_target_mr_coloc
+  ancestry_primary: EUR
+  genome_build_primary: GRCh37
+  genome_build_secondary: GRCh38
+  primary_outcome: cad_aragam2022_eur
+
+exposures:
+  ukbppp_pqtl:
+    type: pQTL
+    assay: Olink
+    role: primary_protein_exposure
+    source_name: UKB-PPP
+    portal_url: "https://ukb-ppp.gwas.eu"
+    aws_registry_url: "https://registry.opendata.aws/ukbppp/"
+    synapse_url: "https://www.synapse.org/Synapse:syn51364943"
+    strategy: "download significant/primary pQTL table first; full locus files only for shortlisted colocalization"
+    cis_window_kb_primary: 500
+    cis_window_kb_sensitivity: 1000
+
+  decode_pqtl:
+    type: pQTL
+    assay: SomaScan
+    role: replication_protein_exposure
+    source_name: deCODE plasma proteomics
+    summary_url: "https://www.decode.com/summarydata/"
+    strategy: "do not bulk download; pull only shortlisted proteins/loci"
+
+  eqtlgen_phase1:
+    type: eQTL
+    tissue: whole_blood
+    role: primary_expression_exposure
+    phase_url: "https://www.eqtlgen.org/phase1.html"
+    cis_url: "https://eqtlgen.org/cis-eqtls.html"
+    smr_format_available: true
+
+  gtex_v8:
+    type: eQTL
+    role: tissue_specific_expression_exposure
+    portal_url: "https://gtexportal.org/home/datasets"
+    tissues_priority:
+      - Heart_Left_Ventricle
+      - Heart_Atrial_Appendage
+      - Artery_Aorta
+      - Artery_Coronary
+      - Artery_Tibial
+      - Liver
+      - Adipose_Subcutaneous
+      - Whole_Blood
+
+  eqtl_catalogue:
+    type: eQTL
+    role: optional_supplementary
+    portal_url: "https://www.ebi.ac.uk/eqtl/"
+    note: "uniformly processed cis-eQTL/sQTL across many studies"
+
+outcomes:
+  cad_aragam2022_eur:
+    type: binary
+    disease: coronary_artery_disease
+    role: primary_outcome
+    source_name: CVDKP / CARDIoGRAMplusC4D 2022
+    dataset_id: Aragam2022_CAD_EU
+    landing_url: "https://www.kp4cd.org/node/973"
+    n_case: 181522
+    n_total: 1165690
+    needs_columns:
+      - variant_id
+      - chromosome
+      - position
+      - effect_allele
+      - other_allele
+      - beta_or_log_odds
+      - se
+      - p
+      - eaf
+      - n
+      - ncase
+      - ncontrol
+    use_for_coloc: true
+    credible_sets_available: true
+
+  cad_cardiogram_2015:
+    type: binary
+    disease: coronary_artery_disease
+    role: subset_of_aragam_not_independent
+    source_name: CARDIoGRAMplusC4D 1000G 2015 (Nikpay)
+    landing_url: "https://www.kp4cd.org/node/620"
+    use_for_replication: false
+    overlap_warning: "INCLUDED in Aragam 2022 'Cardiogram' meta-analysis stream — NOT independent UKB-free sensitivity"
+    report_role: "concordant subset display only; do not count as independent evidence"
+
+  cad_finngen_r12:
+    type: binary
+    disease: coronary_artery_disease
+    role: non_ukb_overlap_replication
+    source_name: FinnGen R12
+    landing_url: "https://www.finngen.fi/en/access_results"
+    bucket_https: "https://storage.googleapis.com/finngen-public-data-r12/summary_stats/release"
+    manifest_url: "https://storage.googleapis.com/finngen-public-data-r12/summary_stats/finngen_R12_manifest.tsv"
+    file_pattern: "{bucket_https}/finngen_R12_{phenocode}.gz"
+    auth: none_public
+    cardiovascular_endpoints:
+      I9_CHD:
+        label: "Major coronary heart disease event"
+        n_case: 56650
+        n_control: 443698
+        role: primary_cad_replication
+      I9_IHD:
+        label: "Ischaemic heart disease, wide definition"
+        n_case: 84088
+        n_control: 416260
+        role: wide_cad_sensitivity
+      I9_MI_STRICT:
+        label: "Myocardial infarction, strict"
+        n_case: 31666
+        n_control: 416171
+        role: mi_replication
+      I9_HEARTFAIL:
+        label: "Heart failure, strict"
+        n_case: 37653
+        n_control: 462695
+        role: hf_replication
+      I9_AF:
+        label: "Atrial fibrillation and flutter"
+        n_case: 63532
+        n_control: 252810
+        role: af_replication
+      I9_STR:
+        label: "Stroke, excluding SAH"
+        n_case: 34110
+        n_control: 450023
+        role: stroke_replication
+      C_STROKE:
+        label: "Stroke (any)"
+        n_case: 53492
+        n_control: 360342
+        role: stroke_any_replication
+      I9_TIA:
+        label: "Transient ischemic attack"
+        n_case: 24948
+        n_control: 453276
+        role: tia_secondary
+    finemap_url: "https://storage.googleapis.com/finngen-public-data-r12/finemap/"
+    ld_panel_url: "https://storage.googleapis.com/finngen-public-data-ld/imputation_panel_v1/"
+    citation: "Kurki MI et al. Nature 2023, doi:10.1038/s41586-022-05473-8"
+
+  hf_hermes_ukbb_minus:
+    type: binary
+    disease: heart_failure
+    role: secondary_outcome_overlap_sensitivity
+    source_name: HERMES / CVDKP
+    dataset_id: GWAS_HERMES_eu
+    landing_url: "https://www.kp4cd.org/node/283"
+    prefer_file: "summary statistics minus UK Biobank samples"
+
+  hf_hermes_2025_subtypes_eur:
+    type: binary
+    disease: heart_failure_subtypes
+    role: secondary_outcome
+    source_name: HERMES 2025 / CVDKP
+    landing_url: "https://kp4cd.org/dataset_downloads/mi"
+    phenotypes:
+      - heart_failure
+      - nonischemic_hf
+      - hfref
+      - hfpef
+
+  af_hrc_2018_eur:
+    type: binary
+    disease: atrial_fibrillation
+    role: secondary_outcome
+    source_name: AF HRC 2018 / CVDKP
+    landing_url: "https://kp4cd.org/dataset_downloads/mi"
+    prefer_file: "European only summary statistics"
+
+  stroke_gigastroke_2022_eur:
+    type: binary
+    disease: ischemic_stroke
+    role: secondary_outcome
+    source_name: GIGASTROKE 2022 / GWAS Catalog / CVDKP
+    landing_url: "https://kp4cd.org/node/1139"
+    phenotypes:
+      - any_stroke
+      - all_ischemic_stroke
+      - cardioembolic_stroke
+      - large_artery_stroke
+      - small_vessel_stroke
+
+  cardiac_mri_lv_ukb:
+    type: quantitative
+    role: mechanistic_support_only            # collaborator: causal/replication evidence DEĞİL
+    sample_overlap_with_ukbppp: true
+    sample_overlap_flag: high
+    contributes_to_tier_score: false
+    causal_replication_evidence: false
+    source_name: UK Biobank Cardiac MRI LV GWAS / CVDKP
+    landing_url: "https://kp4cd.org/node/350"
+    interpretation_note: "supportive/mechanistic only; do not promote a target on CMR evidence alone"
+    phenotypes:
+      - LVEDV
+      - LVEDV_BSA_indexed
+      - LVEF
+      - LVESV
+      - LVESV_BSA_indexed
+      - stroke_volume
+      - stroke_volume_BSA_indexed
+
+risk_factor_and_safety_outcomes:
+  glgc_lipids_2021:
+    source_name: GLGC 2021
+    url: "https://csg.sph.umich.edu/willer/public/glgc-lipids2021/"
+    phenotypes:
+      - LDL_C
+      - HDL_C
+      - nonHDL_C
+      - total_cholesterol
+      - triglycerides
+
+  bp_ukb_icbp:
+    source_name: UKB + ICBP blood pressure GWAS
+    landing_url: "https://www.kp4cd.org/node/679"
+    phenotypes:
+      - systolic_blood_pressure
+      - diastolic_blood_pressure
+      - pulse_pressure
+
+drug_annotation:
+  open_targets:
+    api_doc: "https://platform-docs.opentargets.org/data-access/graphql-api"
+    graphql_endpoint: "https://api.platform.opentargets.org/api/v4/graphql"
+    fields_required:
+      - tractability.small_molecule
+      - tractability.antibody
+      - tractability.PROTAC
+      - known_drugs
+      - target_safety
+      - target_disease_associations
+  chembl:
+    api_doc: "https://chembl.gitbook.io/chembl-interface-documentation/web-services/chembl-data-web-services"
+    rest_endpoint: "https://www.ebi.ac.uk/chembl/api/data"
+    fields_required:
+      - approved_drugs
+      - clinical_candidates
+      - mechanism_of_action
+      - action_type
+  dgidb:
+    api_doc: "https://dgidb.org/api"
+    graphql_endpoint: "https://dgidb.org/api/graphql"
+    fields_required:
+      - curated_interactions
+  pharos:
+    api_doc: "https://pharos-api.ncats.io/docs/"
+    graphql_endpoint: "https://pharos-api.ncats.io/graphql"
+    fields_required:
+      - target_development_level   # Tclin / Tchem / Tbio / Tdark
+      - novelty
+
+opengwas:
+  base_url: "https://api.opengwas.io"
+  env_var: OPENGWAS_JWT
+  note: "Never hard-code JWT tokens. Read from environment."

@@ -1,0 +1,301 @@
+harmonization:
+  autosomes_only: true
+  remove_duplicates: true
+  remove_palindromic_without_eaf: true
+  palindromic_maf_threshold_low: 0.42
+  palindromic_maf_threshold_high: 0.58
+  min_info: 0.8
+  min_maf_primary: 0.01
+  variant_id_format: "chr:pos:effect_allele:other_allele"
+  keep_rsid_alongside: true
+  flag_regions:
+    - HLA
+    - ABO
+
+instrument_selection:
+  exposure_types:
+    pQTL:
+      cis_window_kb_strict: 100
+      cis_window_kb_primary: 500
+      cis_window_kb_sensitivity: 1000
+      flag_if_lead_outside_strict_window: true
+      require_manual_gene_assignment_if_nearby_genes: true
+      p_threshold_primary: 5.0e-8
+      p_threshold_relaxed: 1.0e-6
+      relaxed_role: hypothesis_generating_only
+      locuswide_mode:
+        enabled: true
+        role: hypothesis_generating_only
+        require_F_gt_10: true
+        method: "top cis SNP if cis-FDR/permutation/locus-Bonferroni available"
+      use_trans_pqtl: false
+      trans_pqtl_role: network_or_hypothesis_generating_after_cis
+      clump_r2_primary: 0.001
+      clump_r2_sensitivity: 0.01
+      clump_kb: 10000
+      min_F_stat: 10
+    eQTL:
+      cis_window_kb_strict: 100
+      cis_window_kb_primary: 500
+      cis_window_kb_sensitivity: 1000
+      p_threshold_primary: 5.0e-8
+      p_threshold_relaxed: 1.0e-6
+      use_trans_eqtl: false
+      clump_r2_primary: 0.001
+      clump_kb: 10000
+      min_F_stat: 10
+
+ld_reference:
+  ancestry: EUR
+  preferred_for_susie: UKB_EUR_if_available
+  fallback: 1000G_phase3_EUR
+  flag_fallback_ld_as_lower_confidence: true
+  download_note: "PLINK bfiles via plink-ng or MRCIEU LD reference; UKB EUR if access available"
+
+ld_qc:
+  run_dentist: true
+  run_susie_kriging_diagnostic: true
+  fail_susie_if:
+    - "lead SNP allele mismatch"
+    - "many high-z variants flagged as LD inconsistent"
+    - "credible set driven by DENTIST outlier"
+  report_lambda_or_ld_mismatch_metric: true
+
+mr:
+  primary_method_multi_snp: IVW_random_effects
+  primary_method_single_snp: Wald_ratio
+  sensitivity_methods:
+    - weighted_median
+    - MR_Egger
+    - weighted_mode
+  run_mr_presso_if_n_instruments_at_least: 4
+  run_steiger: true
+  steiger_policy:
+    auto_exclude_if_reverse: false
+    flag_if_reverse: true
+    exclude_if_reverse_and_no_coloc_or_replication: true
+  run_leave_one_out: true
+  multiple_testing:
+    method: BH_FDR
+    primary: "BH-FDR across all CAD MR tests"
+    coloc_gated_fdr_primary: false
+    primary_q_threshold: 0.05
+    suggestive_q_threshold: 0.10
+  effect_unit:
+    binary_outcome: "OR per 1 SD genetically predicted higher exposure"
+  mrlap:
+    required: false
+    run_as_optional_sensitivity_for:
+      - multi_snp_targets
+      - aragam_only_hits
+      - borderline_tier1_candidates
+
+coloc:
+  primary_method: coloc_abf
+  run_for:
+    - primary_mr_q_lt_0.10
+    - known_positive_control_targets
+    - manually_prioritized_targets
+  locus_window_kb: 1000
+  require_dense_region: true
+  use_all_snps_in_region: true
+  coloc_abf:
+    p1: 1.0e-4
+    p2: 1.0e-4
+    p12: 5.0e-6           # Faz 1 override (önceki 1.0e-5)
+    sensitivity_p12:
+      - 1.0e-6
+      - 5.0e-6
+      - 1.0e-5
+      - 1.0e-4
+  evidence_thresholds:
+    strong_pph4: 0.80
+    very_strong_pph4: 0.90
+    min_h4_h3_ratio: 5
+    very_strong_h4_h3_ratio: 10
+    very_strong_requires_robust_at_p12_1e6: true
+  run_susie_if_ld_available: true
+  susie:
+    max_causal_variants: 10
+    primary_evidence_only_if_ld_qc_passes: true
+    flag_if_ld_mismatch: true
+
+multi_protein_same_locus_policy:
+  define_cluster:
+    window_kb: 250
+    same_locus_if_lead_variants_ld_r2_ge: 0.6
+    same_locus_if_distance_kb_le: 250
+  pre_coloc:
+    suppress_targets: false
+    report_as: "multi_protein_locus_cluster"
+    run_coloc_for_each_protein: true
+    run_pqtl_pqtl_coloc_between_proteins: true
+  post_coloc_decision:
+    separate_targets_allowed_if:
+      - each_protein_has_CAD_coloc_PPH4_ge_0.80
+      - either_distinct_credible_sets_or_distinct_conditional_signals
+      - deCODE_or_eQTL_support_separates_target_assignment
+    unresolved_locus_if:
+      - both_proteins_share_same_CAD_credible_set
+      - protein_pQTLs_colocalize_with_each_other
+      - no_orthogonal_evidence_separates_target_assignment
+    unresolved_locus_label_template: "{chr}{cytoband}_{geneA}_{geneB}_target_unresolved"
+    tier1_auto_promotion: false
+    require_manual_review: true
+
+instrument_strength_tier_policy:
+  exclude:
+    if_F_lt: 10
+  high_confidence:
+    F_ge: 100
+    tier1_extra_penalty: false
+  moderate_confidence:
+    F_between: [30, 100]
+    tier1_allowed: true
+    tier1_requires_extra:
+      - coloc_PPH4_ge_0.90_or_PPH4_ge_0.80_stable_at_p12_1e-6
+      - FinnGen_R12_same_direction
+      - deCODE_or_eQTL_support_if_available
+      - no_major_assay_artifact_flag
+      - no_HLA_ABO_complex_locus_flag
+    prioritization_penalty: -1
+  low_confidence:
+    F_between: [10, 30]
+    tier1_allowed: false
+    max_tier: 2
+    label: "weak_to_moderate_instrument"
+
+clinical_anchor_policy:
+  separate_tier: false
+  flag_in_main_shortlist: true
+  flag_name: validated_clinical_anchor
+  do_not_count_as_novel_discovery: true
+  anchor_targets:
+    PCSK9:
+      expected_direction: higher_PCSK9_higher_CAD
+      therapeutic_interpretation: PCSK9_lowering_protective
+      drug_examples: ["alirocumab", "evolocumab", "inclisiran"]
+    LPA:
+      expected_direction: higher_LPA_higher_CAD
+      therapeutic_interpretation: Lp(a)_lowering_hypothesis
+      drug_examples: ["pelacarsen"]
+    IL6R:
+      expected_direction: soluble_IL6R_proxy_lower_CAD
+      special_flag: soluble_receptor_shedding_proxy
+      therapeutic_interpretation: reduced_IL6R_signaling_protective
+      drug_examples: ["tocilizumab"]
+    F2R:
+      expected_direction: higher_PAR1_signal_higher_CAD_or_thrombotic_risk
+      therapeutic_interpretation: PAR1_antagonism
+      drug_examples: ["vorapaxar"]
+    ASGR1:
+      expected_direction: ASGR1_LOF_protective_context
+      therapeutic_interpretation: target_direction_requires_LOF_context
+      drug_examples: ["clinical_candidates_emerging"]
+  reporting:
+    methods_section: "Pre-specified clinical-anchor positive controls"
+    results_section: "Recovery of established cardiovascular drug-target biology"
+    supplement_table: true
+    main_figure_annotation: true
+
+druggable_known_policy:
+  flag_name: approved_drug_target_druggable_known
+  separate_tier: false
+  flag_in_main_shortlist: true
+  do_not_count_as_validated_clinical_anchor: true
+  rationale: |
+    Approved drug exists for the protein target, but the cardiovascular
+    therapeutic claim is not yet established/literature-validated.
+    Direction interpretation requires extra caution and should not be
+    treated as a clinical anchor for pipeline calibration.
+  # Phase 4 update: PDE5A için ek "directionally_ambiguous" flag
+  additional_flags_for_PDE5A:
+    - directionally_ambiguous
+    - requires_coloc_and_cross_platform_review
+  do_not_flag_yet_for_PDE5A:
+    - likely_assay_artifact
+  upgrade_PDE5A_to_artifact_if_all:
+    - no_coloc
+    - no_deCODE_replication
+    - lead_variant_is_protein_altering_or_probe_sensitive
+    - direction_inconsistent_with_eQTL_or_known_biology
+  targets:
+    PDE5A:
+      drug_examples: ["sildenafil", "tadalafil", "vardenafil"]
+      approved_indications: ["erectile dysfunction", "pulmonary arterial hypertension"]
+      cad_literature_claim: "limited and mixed; PDE5 inhibitors show some CV-related signals but no established CAD-target validation"
+      pipeline_observed_direction: "higher_plasma_PDE5A_lower_CAD_risk_(OR=0.833)"
+      caution: |
+        PDE5 inhibition (drug action) increases NO/cGMP and vasodilation,
+        but plasma PDE5A protein abundance MR shows that higher PDE5A
+        associates with lower CAD risk. This may reflect regulatory
+        feedback or platform-specific epitope; do NOT interpret as
+        "PDE5A inhibition is CAD-protective" without additional evidence.
+      reporting_section: "Druggable known targets — interpretation cautious"
+
+prioritization:
+  tier1_requires:
+    - cad_mr_q_lt_0.05
+    - coloc_pph4_ge_0.80
+    - h4_h3_ratio_ge_5
+    - non_ukb_replication_same_direction
+  non_ukb_replication_outcomes:
+    - cad_finngen_r12   # cad_cardiogram_2015 Aragam'da var, bağımsız değil
+  require_legacy:
+    - mr_fdr_lt_0.05_or_replication_support
+    - coloc_pph4_ge_0.80
+    - same_effect_direction_in_replication_if_available
+  penalize:
+    - HLA_region
+    - ABO_region_without_platform_replication
+    - trans_only_pqtl
+    - probe_multimapping
+    - protein_altering_variant_possible_assay_artifact
+  hla_abo_policy:
+    exclude_from_primary: false
+    flag_and_penalize: true
+    allow_tier1_only_after_manual_review: true
+    report_in_complex_loci_appendix: true
+
+scoring:
+  base_score:
+    cad_mr_q_lt_0.05: 3
+    cad_mr_q_lt_0.10_with_strong_coloc: 2
+    cad_coloc_pph4_ge_0.90: 4
+    cad_coloc_pph4_0.80_to_0.90: 3
+    replicated_finngen_r12_same_direction: 2     # bağımsız UKB-free; Nikpay 2015 Aragam içinde olduğu için bağımsız sayılmaz
+    replicated_decode_pqtl_same_direction: 2
+    eqtl_support_eqtlgen_or_gtex: 1
+    secondary_cardio_pattern_coherent: 1
+    # Drug annotation (collaborator: Open Targets tractability + Pharos eklendi)
+    open_targets_tractable_any_modality: 1
+    chembl_approved_drug_target: 2
+    chembl_clinical_candidate: 1
+    dgidb_curated_interaction: 1
+    pharos_tclin: 2
+    pharos_tchem: 1
+    pharos_tbio: 0
+    pharos_tdark: 0   # tractability_unknown olarak raporla; otomatik penalize etme
+  penalty:
+    no_colocalization: -3
+    h4_h3_ratio_lt_5: -2
+    hla_abo_or_immune_locus_no_replication: -2
+    likely_assay_artifact: -2
+    strong_adverse_safety_phewas: -2
+    steiger_reverse_no_coloc_no_replication: -3
+    ukb_cardiac_mri_only_evidence: 0   # tier skoruna katkı yok (sample overlap)
+  tier_thresholds:
+    tier_1_min_score: 8
+    tier_2_min_score: 5
+    tier_3_min_score: 2
+
+positive_controls:
+  - PCSK9
+  - LPA
+  - IL6R
+  - APOB
+  - ANGPTL3
+  - ANGPTL4
+  - APOC3
+  - SORT1
+  - LDLR

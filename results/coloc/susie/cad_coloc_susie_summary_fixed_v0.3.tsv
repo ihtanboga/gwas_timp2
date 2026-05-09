@@ -1,0 +1,25 @@
+gene	n_matched	cs_pqtl	cs_cad	cs_pairs	max_pair_PP.H4	decision_fixed	ld_qc_status	interpretation	abf_pph4	abf_decision
+C1R	6010	3	3	9	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 9 credible-set pairs (cs_pqtl=3, cs_cad=3)	0.942060644368488	very_strong
+C1S	6008	3	3	9	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 9 credible-set pairs (cs_pqtl=3, cs_cad=3)	0.961584479691484	very_strong
+CELSR2						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier	0.999263211947902	very_strong
+COL6A3						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier	0.961225431926069	very_strong
+FES	6371	7	7	49	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 49 credible-set pairs (cs_pqtl=7, cs_cad=7)	0.989284257538561	very_strong
+FGF5						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier	0.992765700421545	very_strong
+FN1						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier	0.982913146045032	very_strong
+GALNT2	6324	10	10	100	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 100 credible-set pairs (cs_pqtl=10, cs_cad=10)	0.935457284285062	very_strong
+HYOU1	5344	2	8	16	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 16 credible-set pairs (cs_pqtl=2, cs_cad=8)	0.970542889671093	very_strong
+INHBC						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier	0.828044542909761	strong
+LMOD1						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier	0.912143291252303	very_strong
+PCSK9	6841	10	9	90	0.0	no_coloc_susie	WARN_fragmentation_pattern	Many credible-set pairs (>=30) with PP.H4 ~0 — characteristic credible-set fragmentation pattern under inadequate LD reference; treat as inconclusive, not as evidence against colocalization	0.999999999997954	very_strong
+PDLIM7	5859	6	6	36	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 36 credible-set pairs (cs_pqtl=6, cs_cad=6)	0.930806943937702	very_strong
+PDZK1	497	5	7	40	0.005213	no_coloc_susie	WARN_fragmentation_pattern	Many credible-set pairs (>=30) with PP.H4 ~0 — characteristic credible-set fragmentation pattern under inadequate LD reference; treat as inconclusive, not as evidence against colocalization	0.857735766302778	strong
+PECAM1	3868	7	5	40	0.0	no_coloc_susie	WARN_fragmentation_pattern	Many credible-set pairs (>=30) with PP.H4 ~0 — characteristic credible-set fragmentation pattern under inadequate LD reference; treat as inconclusive, not as evidence against colocalization	0.972016064855321	very_strong
+TGFB1	5077	6	4	24	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 24 credible-set pairs (cs_pqtl=6, cs_cad=4)	0.978592346823587	very_strong
+TIMP2	7245	8	4	32	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 32 credible-set pairs (cs_pqtl=8, cs_cad=4)	0.993804276202683	very_strong
+LPA	6692	5	6	30	0.0	no_coloc_susie	WARN_fragmentation_pattern	Many credible-set pairs (>=30) with PP.H4 ~0 — characteristic credible-set fragmentation pattern under inadequate LD reference; treat as inconclusive, not as evidence against colocalization	1.10836011346125e-51	no_coloc
+APOE	6279	7	7	49	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 49 credible-set pairs (cs_pqtl=7, cs_cad=7)	1.77212683460011e-14	no_coloc
+ANGPTL4						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier	6.75878166403194e-15	no_coloc
+VAMP5	5985	5	4	20	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 20 credible-set pairs (cs_pqtl=5, cs_cad=4)	7.82933828829433e-11	no_coloc
+VAMP8	5992	8	4	36	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 36 credible-set pairs (cs_pqtl=8, cs_cad=4)	1.12074459484289e-11	no_coloc
+FURIN	6350	9	7	63	1.0	very_strong_susie	OK	Multi-causal recovery: PP.H4 = 1.000 from 63 credible-set pairs (cs_pqtl=9, cs_cad=7)	0.0242150558688732	no_coloc
+SORT1						FAIL_LD_mismatch	FAIL_susie_prior_variance_unreasonable	SuSiE failed to converge — characteristic LD-mismatch signature; supportive only, not used to upgrade tier		

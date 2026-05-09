@@ -1,0 +1,138 @@
+# Faz 4 (replication + coloc.susie + tier finalization) için uzman danışman karar setı.
+# Kaynak: 2026-05-09 collaborator response (post-coloc.abf).
+
+ld_for_coloc_susie:
+  primary_if_available: UKB_EUR
+  fallback_allowed: 1000G_phase3_EUR
+  require_diagnostics: true
+  diagnostics:
+    - DENTIST
+    - susieR_LD_consistency_check
+    - coloc_LD_check
+  interpretation:
+    clean_diagnostics: "usable for Tier decision"
+    failed_diagnostics: "supportive only, no Tier 1 upgrade"
+
+multi_causal_anchor_policy:
+  reason: |
+    coloc.abf single-causal varsayımı LPA, APOE, ANGPTL4 gibi multi-causal
+    locus'larda PP.H3 dominant sonuç verir; bu hedef yanlış DEMEK DEĞİLDİR.
+  LPA:
+    keep_as: clinical_anchor_or_canonical_biology
+    coloc_abf_failure_reason: multi_causal_locus_suspected
+    requires_coloc_susie_for_tier1B: true
+  APOE:
+    keep_as: canonical_lipid_CAD_locus
+    not_novel_target: true
+    requires_coloc_susie_for_target_claim: true
+  ANGPTL4:
+    keep_as: clinical_genetic_anchor_supportive
+    requires_coloc_susie_or_replication_for_target_claim: true
+  general_rule:
+    do_not_discard_no_coloc_anchors: true
+    no_coloc_means: "potentially_multi_causal_signal_not_coloc_failure"
+
+FES_FURIN_15q26_policy:
+  cluster_label: "15q26_FES_FURIN_target_unresolved"
+  FES:
+    current_status: coloc_pass
+    eligible_for_replication: true
+  FURIN:
+    current_status: strong_MR_no_coloc
+    tier: Tier_3_MR_only
+    target_claim_allowed: false
+  required_next_steps:
+    - coloc_susie
+    - pqtl_pqtl_coloc
+    - FinnGen_replication
+    - deCODE_or_eQTL_support
+  manuscript_text: |
+    "FURIN has strong cis-MR evidence but did not colocalize with the CAD signal
+    under single-causal coloc.abf; therefore, we do not claim FURIN as a causal
+    target at this stage. The 15q26 region is treated as a multi-protein locus
+    requiring SuSiE/conditional and orthogonal evidence."
+
+PDE5A_policy:
+  current_flags:
+    - approved_drug_target_druggable_known
+    - directionally_ambiguous
+    - requires_coloc_and_cross_platform_review
+  do_not_flag_yet:
+    - likely_assay_artifact
+  upgrade_to_artifact_flag_if_all:
+    - no_coloc
+    - no_deCODE_replication
+    - lead_variant_is_protein_altering_or_probe_sensitive
+    - direction_inconsistent_with_eQTL_or_known_biology
+  rationale: |
+    "↑plasma PDE5A → ↓CAD" sonucu PDE5 inhibition biyolojisiyle doğrudan aynı şey
+    değil; LDLR/IL6R tipi "ölçülen plasma abundance ≠ fonksiyonel target activity"
+    problemi olabilir. Coloc + deCODE + eQTL/literatür değerlendirilmeden artifact
+    demek erken.
+
+phase4_execution_order:
+  - A_retry_missing_targets
+  - B_coloc_susie_for_coloc_pass_and_multi_causal_loci
+  - C_pqtl_pqtl_coloc_for_multi_protein_clusters
+  - D_FinnGen_R12_replication
+  - E_deCODE_replication
+  - F_final_tier_table
+
+tier_definitions:
+  # NOT: Bu yapı collaborator 2026-05-09 v0.1 düzeltmesini yansıtır.
+  # "novel" ifadesi YASAKtır — bunun yerine "candidate".
+  # Final değil DRAFT v0.1; coloc.susie + deCODE bittikten sonra finalize.
+  Tier_1A_calibration_anchors:
+    label: "Calibration anchors (positive controls; novel SAYILMAZ)"
+    members: [PCSK9, LPA, IL6R, F2R, ASGR1]
+    interpretation: "Pipeline kalibrasyonu; pre-specified positive controls."
+    do_not_count_in_discovery: true
+  Tier_1A_canonical_non_novel:
+    label: "Canonical CAD/lipid/BP biology — known loci, target-level support"
+    members: [APOE, ANGPTL4, CELSR2, FGF5, GALNT2]
+    interpretation: |
+      Bilinen kardiyovasküler/lipid lokuslar. MR + coloc/FinnGen destekli olabilir
+      ama "novel discovery" değil. Bu lokuslarda coloc.abf no_coloc / PP.H3
+      dominant çıkması single-causal coloc.abf limitasyonu olarak yorumlanır.
+    do_not_count_as_novel: true
+  Tier_1B_candidate:
+    label: "MR-coloc-FinnGen supported Tier 1B candidate targets (deCODE pending)"
+    members_underexplored: [FES, TGFB1, FN1, PECAM1, HYOU1, TIMP2, LMOD1, COL6A3, INHBC]
+    requires_all:
+      - MR_q_lt_0.05
+      - coloc_robust_abf_or_susie
+      - FinnGen_R12_same_direction_p_lt_0.05
+      - tercihen_deCODE_or_eQTL_support
+    extra_for_F_30_to_100:
+      - coloc_PPH4_ge_0.90_p12_1e6_stable
+      - explicit_replication_required
+    label_required: "candidate (NOT 'validated novel')"
+  Tier_1B_borderline:
+    label: "Borderline F<100 + extra-evidence pass"
+    members: [PECAM1]
+    rationale: "F=40 ama coloc PP.H4=0.972 stable + FinnGen p=1.85e-08"
+  Tier_2_unresolved_locus:
+    label: "Unresolved locus-level signal (gene-level claim YASAK)"
+    members:
+      - "12_C1S_C1R": "shared causal complement locus; causal gene unresolved"
+      - "15q26_FES_FURIN": "ambiguous coloc; multi-protein review required"
+    rule: "Locus claim yapılır, tek gen için target claim YASAK"
+  Tier_2_other:
+    label: "MR pos + coloc weak/no veya replication eksik"
+  Tier_3:
+    label: "Hypothesis-generating (MR-only veya filter eksik)"
+
+reporting_language_rules:
+  forbidden:
+    - "validated novel target"
+    - "novel discovery (anchor/canonical icin yasak)"
+    - "final (v0.1 oncesi yasak)"
+  required:
+    - "Tier 1B candidate target"
+    - "MR-coloc-FinnGen supported"
+    - "deCODE pending"
+    - "draft v0.1"
+  story_framing: |
+    "Sert filtrelerden gecen kardiyovaskuler protein hedefleri icin guvenilir
+    adjudication framework + birkac guclu underexplored aday"
+    DEGIL "cok sayida yeni hedef bulduk".

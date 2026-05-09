@@ -1,0 +1,129 @@
+# Standardized internal column names that all sumstats are mapped TO.
+# Each per-source mapping below specifies which raw header maps to which standard.
+
+standard_columns:
+  variant_id: "internal chr:pos:ea:oa identifier"
+  rsid: "rs identifier when available"
+  chromosome: "chromosome integer 1..22 (X/Y/MT excluded)"
+  position: "1-based position on the source genome build"
+  effect_allele: "reported effect allele"
+  other_allele: "reported non-effect allele"
+  eaf: "effect allele frequency"
+  beta: "log-odds for binary, effect size for quantitative"
+  se: "standard error of beta"
+  p: "association p-value"
+  n_total: "total sample size at variant"
+  n_case: "case count (binary)"
+  n_control: "control count (binary)"
+  imputation_info: "INFO score if available"
+
+source_mappings:
+  ukbppp_pqtl:
+    note: "UKB-PPP per-protein cis-pQTL primary association table headers"
+    raw_to_standard:
+      ID: variant_id
+      CHROM: chromosome
+      GENPOS: position
+      ALLELE1: effect_allele
+      ALLELE0: other_allele
+      A1FREQ: eaf
+      BETA: beta
+      SE: se
+      LOG10P: p_log10
+      INFO: imputation_info
+    transformations:
+      - "p = 10^(-LOG10P)"
+      - "build = GRCh38; liftover to GRCh37 if outcome is GRCh37"
+
+  decode_pqtl:
+    note: "deCODE Ferkingstad 2021 SomaScan summary"
+    raw_to_standard:
+      Chrom: chromosome
+      Pos: position
+      Name: variant_id
+      rsids: rsid
+      effectAllele: effect_allele
+      otherAllele: other_allele
+      Beta: beta
+      Pval: p
+      minus_log10_pval: p_log10
+      SE: se
+      ImpMAF: eaf
+      N: n_total
+    transformations:
+      - "build = GRCh38"
+
+  eqtlgen_phase1_cis:
+    note: "eQTLGen 2019_phase1 cis-eQTL summary statistics"
+    raw_to_standard:
+      Pvalue: p
+      SNP: rsid
+      SNPChr: chromosome
+      SNPPos: position
+      AssessedAllele: effect_allele
+      OtherAllele: other_allele
+      Zscore: zscore
+      Gene: ensembl_gene_id
+      GeneSymbol: gene_symbol
+      NrSamples: n_total
+    transformations:
+      - "Zscore -> beta/se via beta = z * SE; SE approximated from MAF if not given"
+      - "build = GRCh37"
+
+  gtex_v8:
+    note: "GTEx v8 single-tissue cis-eQTL all-pairs"
+    raw_to_standard:
+      variant_id: variant_id
+      gene_id: ensembl_gene_id
+      tss_distance: tss_distance
+      pval_nominal: p
+      slope: beta
+      slope_se: se
+      maf: eaf
+    transformations:
+      - "variant_id format chr_pos_ref_alt_b38"
+      - "build = GRCh38"
+
+  cad_aragam2022:
+    note: "Aragam 2022 / CARDIoGRAMplusC4D 2022 CAD GWAS — primary discovery meta"
+    file: "CAD_GWAS_primary_discovery_meta.tsv"
+    raw_to_standard:
+      MarkerName: variant_id           # format: chr:bp_A1_A2 (Allele1_Allele2)
+      CHR: chromosome
+      BP: position                      # GRCh37
+      Allele1: effect_allele            # lowercase in raw, normalize to UPPER
+      Allele2: other_allele             # lowercase in raw, normalize to UPPER
+      Freq1: eaf
+      Effect: beta                      # log(OR) from METAL
+      StdErr: se
+      P-value: p
+      Cases: n_case                     # per-variant
+      N: n_total                        # per-variant total (cases+controls)
+      Meta_analysis: meta_subset        # Cardiogram | Metabo | Exome
+      HetISq: het_isq
+      HetPVal: het_pval
+      Direction: study_direction
+    transformations:
+      - "build = GRCh37"
+      - "alleles raw lowercase -> UPPERCASE"
+      - "n_control = N - Cases (per-variant)"
+      - "Effect is already log(OR); no transformation"
+      - "filter: include all variants (post-meta-analysis QC already applied per README)"
+    ukb_overlap_warning: "UKB included in 'Cardiogram','Metabo','Exome' streams — sample overlap with UKB-PPP is REAL"
+    nikpay_overlap_warning: "CARDIoGRAMplusC4D-1000G (Nikpay 2015) is the 'Cardiogram' subset; Nikpay alone is NOT a UKB-free sensitivity"
+
+  hermes_hf:
+    note: "HERMES heart failure summary statistics"
+    raw_to_standard:
+      SNP: rsid
+      CHR: chromosome
+      BP: position
+      A1: effect_allele
+      A2: other_allele
+      FRQ: eaf
+      BETA: beta
+      SE: se
+      P: p
+      N: n_total
+    transformations:
+      - "build = GRCh37 (verify in header)"

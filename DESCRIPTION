@@ -1,0 +1,53 @@
+Package: cardioproteome
+Title: Cardioproteome Drug-Target MR + Colocalization
+Version: 0.0.0.9000
+Description: Internal R package wrapper for Mendelian randomization and colocalization
+    analyses on cardiovascular outcomes. Used by renv to capture R dependencies.
+License: file LICENSE
+Encoding: UTF-8
+Imports:
+    data.table,
+    dplyr,
+    tidyr,
+    readr,
+    stringr,
+    purrr,
+    tibble,
+    arrow,
+    yaml,
+    glue,
+    fs,
+    here,
+    optparse,
+    ggplot2,
+    cowplot,
+    patchwork,
+    TwoSampleMR,
+    ieugwasr,
+    coloc,
+    susieR,
+    MRPRESSO,
+    MendelianRandomization,
+    MungeSumstats,
+    gwasglue,
+    rtracklayer,
+    GenomicRanges,
+    biomaRt,
+    AnnotationDbi,
+    org.Hs.eg.db,
+    locuscomparer,
+    rmarkdown,
+    knitr,
+    DT,
+    testthat
+Suggests:
+    renv,
+    devtools,
+    languageserver
+Remotes:
+    MRCIEU/TwoSampleMR,
+    MRCIEU/ieugwasr,
+    MRCIEU/gwasglue,
+    rondolab/MR-PRESSO,
+    boxiangliu/locuscomparer
+RoxygenNote: 7.3.1

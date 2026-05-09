@@ -1,0 +1,80 @@
+# Pipeline'ın naive "↑plasma protein → ↑CAD" yorumunu bozan, ölçülen miktar ile
+# fonksiyonel pathway arasında ayrışma olan hedefler için özel kurallar.
+# Kaynak: Faz 1 pilot bulguları + 2026-05-08 collaborator response.
+
+special_biology_flags:
+
+  IL6R:
+    flag: soluble_receptor_shedding_proxy
+    lead_variant_check:
+      rsid_required: true
+      expected_variant_or_proxy: rs2228145         # Asp358Ala
+      coordinates_grch37: "1:154426970"
+      coordinates_grch38: "1:154454494"
+    measured_quantity: plasma_soluble_IL6R
+    functional_interpretation: reduced_IL6R_classical_signaling
+    therapeutic_direction_rule:
+      naive_plasma_protein_direction: do_not_use_alone
+      pathway_direction: IL6R_signaling_down_is_protective
+      drug_analogue: tocilizumab_like_blockade
+    report_note: |
+      Higher Olink IL6R reflects soluble/shedding biology and should NOT be
+      interpreted as higher membrane IL6R signaling. The 358Ala variant
+      increases plasma sIL-6R while reducing membrane signaling and downstream
+      STAT3/STAT1 phosphorylation. Treat as IL6R blockade proxy.
+    citations:
+      - "Ferreira et al. PLOS Genet 2013; PMID:23593036"
+      - "IL-6R Mendelian Randomisation Consortium. Lancet 2012; PMID:22421340"
+
+  APOB:
+    flag: no_gws_cis_pqtl_in_ukbppp_olink
+    pilot_evidence:
+      cis_window_kb: 500
+      best_log10p_in_cis: 4.075
+      best_log10p_chr2_genome_wide: 5.347
+      info_filter: 0.8
+      n_per_variant: 33985
+      panel: Inflammation_II
+    action:
+      - test_decode_somascan_apob
+      - do_not_relax_to_p_lt_1e_minus_6_for_primary
+      - classify_as_not_testable_if_decode_absent_or_no_cis
+    interpretation: |
+      APOB is a canonical CAD/lipid target, but the current UKB-PPP Olink
+      Inflammation_II APOB probe does not provide a strong cis-pQTL instrument.
+      Absence of instrument != absence of biology. Do NOT rescue with relaxed
+      p-thresholds; instead validate via deCODE SomaScan APOB aptamer.
+    fallback_evidence:
+      - GLGC_lipid_GWAS_apoB_concordance
+      - lipid_lowering_genetics_literature
+
+  LDLR:
+    flag: soluble_receptor_not_membrane_activity
+    pilot_evidence:
+      cis_window_kb: 500
+      lead_variant: "19:11227454_C/T"
+      F_stat: 32
+      direction_observed: "+"
+      direction_expected: "-"
+      naive_p: 0.054
+    instrument_strength_note: "Pilot F=32 — borderline; weak relative to other controls"
+    require_for_interpretation:
+      - decode_replication_if_available
+      - lipid_trait_directional_consistency           # LDL-C, apoB, non-HDL
+      - liver_eqtl_support_if_available               # GTEx Liver LDLR
+      - cad_coloc                                     # PP.H4 >= 0.80
+    therapeutic_direction_rule:
+      naive_plasma_protein_direction: do_not_use_alone
+      pathway_direction: infer_only_with_lipid_and_liver_support
+    report_note: |
+      Plasma LDLR (Olink) likely reflects soluble/shed receptor and does NOT
+      directly mirror hepatic membrane LDLR uptake activity (the actual
+      therapeutic target of statins/PCSK9 inhibitors). Do NOT interpret a
+      plasma LDLR pQTL → CAD signal as if it were hepatic LDLR activity unless
+      supported by orthogonal evidence (lipid traits + liver eQTL + coloc).
+
+# Genel kurallar
+defaults:
+  promotion_to_tier1_requires_passing_special_flag: true
+  if_flagged_use_pathway_direction_for_drug_inference: true
+  report_in_special_biology_appendix: true

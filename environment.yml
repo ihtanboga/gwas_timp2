@@ -1,0 +1,36 @@
+name: cardioproteome
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scipy
+  - pyyaml
+  - requests
+  - tqdm
+  - boto3
+  - pyarrow
+  - polars
+  - pysam
+  - tabix
+  - bcftools
+  - htslib
+  - plink
+  - liftover
+  - pyliftover
+  - synapseclient
+  - gql
+  - aiohttp
+  - jupyterlab
+  - matplotlib
+  - seaborn
+  - pip:
+      - rich
+      - typer
+      - pydantic>=2
+      - python-dotenv
+      - chembl-webresource-client
+      - opentargets

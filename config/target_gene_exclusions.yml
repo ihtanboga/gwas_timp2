@@ -1,0 +1,35 @@
+# Genes / regions to deprioritize or exclude from primary instrument selection.
+# These are not auto-removed; they are flagged so prioritization can penalize them.
+
+regions:
+  HLA:
+    chromosome: 6
+    grch37_start: 28477797
+    grch37_end: 33448354
+    grch38_start: 28510120
+    grch38_end: 33480577
+    rationale: "extended LD, multi-causal architecture, immune pleiotropy"
+    action: "flag, do not auto-exclude; require strong replication to retain"
+  ABO:
+    chromosome: 9
+    grch37_start: 136125788
+    grch37_end: 136150617
+    grch38_start: 133250407
+    grch38_end: 133275236
+    rationale: "highly pleiotropic locus; pQTL signals often non-specific glycosylation effects"
+    action: "flag; require platform replication to retain"
+
+genes_with_known_assay_artifacts:
+  rationale: "cis protein-altering variants can mask binding-affinity changes as pQTL"
+  action: "require Olink/SomaScan cross-platform replication or eQTL support"
+  examples_to_audit:
+    - LPA
+    - APOE
+    - HP
+
+excluded_chromosomes:
+  chromosomes:
+    - X
+    - Y
+    - MT
+  rationale: "out of scope for autosomal MR primary analysis"
