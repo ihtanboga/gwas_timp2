@@ -1,6 +1,6 @@
 # Faz 4C — pQTL-pQTL coloc (multi-protein cluster)
 
-Aynı LD bloğunda iki protein hedefi MR-pozitif olduğunda, gerçekten aynı causal variant'ı mı paylaşıyorlar yoksa ayrı sinyaller mi? Hocanın D016 kuralı.
+Aynı LD bloğunda iki protein hedefi MR-pozitif olduğunda, gerçekten aynı causal variant'ı mı paylaşıyorlar yoksa ayrı sinyaller mi? D016 kuralı.
 
 **Yorum:**
 - `shared_causal_likely` (PP.H4 ≥0.80 & H4/H3 ≥5): iki protein aynı causal variant tarafından regule ediliyor → **target unresolved**

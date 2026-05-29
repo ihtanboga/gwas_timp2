@@ -1,6 +1,6 @@
 """v0.3 — deCODE replication accounting (gene-level + aptamer-level ayrımı).
 
-Hocanın 3.3 talebi: manuscript ana metinde gene-level sayılar; supp'da aptamer-level.
+3.3 talebi: manuscript ana metinde gene-level sayılar; supp'da aptamer-level.
 """
 from __future__ import annotations
 

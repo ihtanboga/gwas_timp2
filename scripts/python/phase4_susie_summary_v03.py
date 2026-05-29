@@ -1,6 +1,6 @@
 """v0.3 — coloc.susie summary fixed with proper LD-QC accounting.
 
-Hocanın 3.1 talebi: gerçek decision label kontrol + per-locus interpretation.
+3.1 talebi: gerçek decision label kontrol + per-locus interpretation.
 Kolonlar: gene, n_matched, cs_pqtl, cs_cad, cs_pairs, max_pair_PP.H4,
           decision_fixed, ld_qc_status, interpretation
 """

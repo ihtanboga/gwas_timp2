@@ -1,7 +1,7 @@
 # Literature overlap — 8 underexplored Tier 1B candidates
 
 **Tarih:** 2026-05-09
-**Amaç:** Hocanın Bölüm 5 talebi — "underexplored" iddiasını kullanmadan önce her aday için prior CAD GWAS / pQTL-MR / drug target literatürünü kontrol et.
+**Amaç:** Bölüm 5 talebi — "underexplored" iddiasını kullanmadan önce her aday için prior CAD GWAS / pQTL-MR / drug target literatürünü kontrol et.
 
 **Kaynaklar:** Sun et al. 2023 (UKB-PPP main paper, Nature; Supplementary Tables ile cis-pQTL × disease panels), Zhao et al. 2023, Henry et al. 2024 (CAD MR review), Open Targets target-disease associations, ChEMBL approved-drug history, basic PubMed çakışma.
 

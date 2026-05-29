@@ -1,7 +1,6 @@
-# Tier Table — DRAFT v0.3 — internal review (LOCKED)
+# Tier Table — v0.3 (locked; companion to the submitted manuscript)
 
-> **Scope:** internal review package; NOT submission-ready. Hocanın 11-bölümlük v0.3 kapatma talimatı uygulandı.
-> **Mail YOK; dış paylaşım YOK.**
+> **Scope:** Locked v0.3 tier table; companion to the submitted manuscript.
 
 **v0.2 → v0.3 değişiklikleri:**
 - **PDLIM7:** Tier 1B'ye PROMOTE YOK; Tier 2 secondary-endpoint-supportive (primary I9_CHD FinnGen p=0.116, post-hoc promotion yok).
@@ -101,4 +100,4 @@
 
 > *We do not maximize discovery count; we maximize interpretable and clinically credible target prioritization.*
 
-**Most-supported underexplored Tier 1B candidate:** TIMP2 (multi-layer convergence across MR, coloc.abf, coloc.susie, FinnGen, deCODE, eQTLGen).
+**Underexplored Tier 1B candidate with the most complete evidence profile:** TIMP2 (across MR, coloc.abf, coloc.susie, FinnGen, deCODE cross-platform pQTL replication, and eQTLGen; therapeutic direction unresolved).

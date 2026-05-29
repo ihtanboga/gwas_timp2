@@ -1,4 +1,4 @@
-"""Faz 4F — Final Tier Table DRAFT v0.1 (hocanın 2026-05-09 düzeltmeleri).
+"""Faz 4F — Final Tier Table DRAFT v0.1 (2026-05-09 düzeltmeleri).
 
 KRİTİK DİL KURALLARI:
 - "validated novel target" YASAK → "Tier 1B candidate target"
@@ -145,7 +145,7 @@ def main() -> int:
     # ─────────────────────────── Markdown DRAFT v0.1 ────────────────────────────
     md = []
     md.append("# Tier Table — DRAFT v0.1 — deCODE + coloc.susie pending (LOCKED, NOT FINAL)\n")
-    md.append("> **Rapor durumu:** DRAFT v0.1 LOCKED. Hocanın 2026-05-09 düzeltme setine göre yazıldı; v0.1 onaylandı.")
+    md.append("> **Rapor durumu:** DRAFT v0.1 LOCKED. 2026-05-09 düzeltme setine göre yazıldı; v0.1 onaylandı.")
     md.append("> Coloc.susie + deCODE pQTL replication tamamlanmadan **FINAL** sayılmaz; yeni hit eklenmez.")
     md.append("> Sıradaki amaç: 8–9 güçlü adayı SuSiE + deCODE ile sağlamlaştırmak veya dürüstçe downgrade etmek.\n")
     md.append("**Kritik dil kuralları:**")
@@ -246,10 +246,10 @@ def main() -> int:
     # Borderline F
     md.append("## Tier 1B-borderline (F<100, ekstra evidence pass)\n")
     md.append("> **PECAM1 not:** F=40 olmasına rağmen PP.H4 stable + FinnGen p çok güçlü olduğu için Tier 1B-borderline kabul edildi.")
-    md.append("> Hocanın v0.1 kararı: deCODE/eQTL gelmeden **ana 'discovery highlight' olarak tek başına öne çıkarma**.\n")
+    md.append("> v0.1 kararı: deCODE/eQTL gelmeden **ana 'discovery highlight' olarak tek başına öne çıkarma**.\n")
     sub = df.filter(pl.col("tier") == "Tier_1B_borderline_F")
     if len(sub) > 0:
-        md.append("F=30–100 için hocanın D17 instrument_strength_tier_policy kuralı: PP.H4 p12=1e-6 ≥0.80 + FinnGen replication.\n")
+        md.append("F=30–100 için D17 instrument_strength_tier_policy kuralı: PP.H4 p12=1e-6 ≥0.80 + FinnGen replication.\n")
         md.append("| Gene | F | OR | abf PP.H4 | abf p12=1e-6 | FinnGen CHD p | Notlar |")
         md.append("|------|---|------|----------:|-------------:|--------------:|--------|")
         for r in sub.iter_rows(named=True):
@@ -294,7 +294,7 @@ def main() -> int:
         md.append(f"| {r['tier']} | {r['len']} |")
     md.append("")
 
-    md.append("## Story framing (hocanın v0.1 dil rehberi)\n")
+    md.append("## Story framing (v0.1 dil rehberi)\n")
     md.append("> *'Sert filtrelerden geçen kardiyovasküler protein hedefleri için güvenilir adjudication framework + birkaç güçlü underexplored aday.'*\n")
     md.append("DEĞİL: *'çok sayıda yeni hedef bulduk'*.\n")
     md.append("## Mail durumu\n")

@@ -1,4 +1,4 @@
-# Methods (DRAFT v0.1)
+# Methods (v0.3 — companion to the submitted manuscript)
 
 ## 2.1 Study design and decision documentation
 
@@ -12,16 +12,16 @@ We used the European-ancestry discovery cis-pQTL summary statistics from UKB-PPP
 ### 2.2.2 Outcome: Aragam 2022 CAD (CARDIoGRAMplusC4D 2022)
 The primary CAD outcome was the European-ancestry primary discovery meta-analysis from Aragam et al. (2022, Nat Genet 54:1803-1815; PMID 36474045): 181 522 CAD cases and 1 165 690 total participants across 11 studies (UK Biobank, CARDIoGRAMplusC4D-1000G, EPIC-CVD, GerMIFs5–7, deCODE, Greek CD cohort, HUNT, MGB Biobank, TIMI). Coordinates are GRCh37. Three sub-meta-analyses ('Cardiogram', 'Metabo', 'Exome') are merged with per-variant retention of the largest effective-case stream. The Aragam summary statistics file (3.12 GB, 20 073 070 variants) was indexed in a DuckDB database keyed on `marker` (chr:pos_A1_A2) and (chr, pos), enabling sub-millisecond region lookup.
 
-### 2.2.3 Independent UKB-free replication: FinnGen R12
-For Tier 1B promotion, we required independent UK-Biobank-free replication using FinnGen R12 (Kurki 2023; n = 500 348 Finnish biobank participants; data release November 2024). We pre-specified three CAD-relevant endpoints for replication:
+### 2.2.3 UKB-free outcome replication: FinnGen R12
+For Tier 1B promotion, we required UK-Biobank-free outcome replication using FinnGen R12 (Kurki 2023; n = 500 348 Finnish biobank participants; data release November 2024). Because FinnGen replication is evaluated at the same lead variant, it addresses sample-overlap and chance findings but does not independently resolve linkage to a nearby non-protein causal variant; colocalization is the primary tool for that distinction. We pre-specified three CAD-relevant endpoints for replication:
 - **I9_CHD** (Major coronary heart disease event; n_case = 56 650; primary)
 - **I9_MI_STRICT** (Myocardial infarction, strict; n_case = 31 666)
 - **I9_IHD** (Ischaemic heart disease, wide; n_case = 84 088)
 
 We note that the CARDIoGRAMplusC4D 1000G 2015 (Nikpay) summary statistics, sometimes used as a 'sample-overlap sensitivity' analysis, are **incorporated as one of the three sub-meta-analyses within Aragam 2022** (the 'Cardiogram' stream) and therefore cannot serve as independent replication; FinnGen R12 is the only fully UKB-free replication source in our framework. Nikpay 2015 is reported only as a *concordant subset of Aragam* in supplementary tables.
 
-### 2.2.4 Cross-platform proteomics replication: deCODE Ferkingstad 2021 (pre-specified; analysis in progress)
-Cross-platform proteomics replication was pre-specified using Ferkingstad et al. (2021, Nat Genet 53:1712-1721; PMID 34857953) plasma proteomics summary statistics (SomaScan platform, n = 35 559 Icelandic participants, 4 907 aptamers). Authenticated form-based access (https://www.decode.com/summarydata/) was approved at the time of this draft; per-aptamer retrieval is in progress using the deCODE folder API (`/s3/folder?token=` for listing; `/s3/download?token=&file=` for per-aptamer files), with selective download of only the aptamer files corresponding to candidate targets, lead-variant lookup, and immediate file deletion (per-protein peak disk ~1 GB). Coordinates are GRCh38. **Cross-platform replication is reported as in-progress at v0.1 of this manuscript and complete results will be presented in v0.2; it is therefore not used to support tier assignments in the present draft.**
+### 2.2.4 Cross-platform pQTL replication: deCODE Ferkingstad 2021 (pre-specified; completed)
+Cross-platform pQTL replication was pre-specified using Ferkingstad et al. (2021, Nat Genet 53:1712-1721; PMID 34857953) plasma proteomics summary statistics (SomaScan platform, n = 35 559 Icelandic participants, 4 907 aptamers). Authenticated form-based access (https://www.decode.com/summarydata/) used the deCODE folder API (`/s3/folder?token=` for listing; `/s3/download?token=&file=` for per-aptamer files), with selective download of only the aptamer files corresponding to candidate targets, lead-variant lookup, and immediate file deletion (per-protein peak disk ~1 GB). Coordinates are GRCh38. This layer tests whether the variant–protein association observed on the UKB-PPP Olink platform replicates on the deCODE SomaScan aptamer platform; it is a cross-platform **pQTL** replication layer, **not** a CAD outcome replication. Replication was defined at the gene level as a same-direction effect estimate together with deCODE p < 0.05 (**PASS**); proteins measured on SomaScan but failing the directional or p-value criterion were labelled **OK_no_pass**, proteins absent from the panel **NOT_ON_PANEL** (treated as not testable rather than failed replication), and candidates with unresolved allele orientation at the lead variant as **structurally complex**. Gene-level and aptamer-level results are reported in `results/replication/decode/`.
 
 ### 2.2.5 Orthogonal mRNA support: eQTLGen Phase I
 Whole-blood cis-eQTL signals (FDR < 0.05; Võsa 2021, Nat Genet 53:1300-1310; n = 31 684 individuals) were used to test whether the lead pQTL variant also acts as a cis-eQTL on the corresponding gene, providing orthogonal mRNA-level support. eQTLGen positions are GRCh37; the table contains 10 507 664 significant cis-eQTL associations and was indexed via DuckDB.
@@ -37,6 +37,9 @@ Per dataset we applied:
 6. Variant identifier standard: `chr:pos:effect_allele:other_allele` (UPPERCASE alleles); rsID retained in parallel.
 7. HLA (chr6:28.5–33.5 Mb) and ABO (chr9:136.1–136.2 Mb) flagged but not excluded; these regions are penalized in tier promotion (allow Tier 1 only after manual review).
 8. Aragam allele1/allele2 MarkerName conventions (UPPERCASE); Aragam Allele1 column (lowercase) is the effect allele — verified against the README.
+
+### 2.3.1 Directionality anchoring and interpretation
+Directionality was anchored to the UKB-PPP pQTL effect allele. The exposure-increasing allele was defined as the allele associated with higher Olink plasma protein abundance. CAD effects in Aragam and FinnGen were harmonized to this same allele, so same-direction replication means that the CAD log-odds effect had the same sign as the discovery MR estimate. For deCODE cross-platform pQTL replication, same direction means that the same allele also increased the corresponding SomaScan-measured protein. Opposite direction across proteomic platforms was not interpreted as a true opposite biological effect by default; it may reflect assay epitope differences, isoform specificity, protein-altering variants, allele-harmonization limitations, or context-specific biology.
 
 ## 2.4 Instrument selection (cis-pQTL)
 
@@ -57,7 +60,7 @@ We further classified instrument strength into three tiers (Supplementary `analy
 ## 2.5 MR
 
 For single-lead instruments (the proteome-wide primary mode), we computed the Wald ratio
-β_MR = β_outcome / β_exposure with delta-method standard error |SE_outcome / β_exposure|, log-OR scaled to 1 SD genetically-predicted higher protein abundance. To validate this against established software, we re-ran 25 representative loci (5 anchor + 20 random) through TwoSampleMR (`mr_wald_ratio` method) and confirmed bit-exact agreement (|Δβ| < 1×10⁻⁶, |ΔSE| < 4×10⁻¹⁸; Supplementary `python_vs_R_wald_validation.md`).
+β_MR = β_outcome / β_exposure with first-order delta-method standard error |SE_outcome / β_exposure| (the form implemented by TwoSampleMR for Wald-ratio estimation under strong-instrument assumptions), log-OR scaled to 1 SD genetically-predicted higher protein abundance. Software concordance was verified empirically across 25 representative loci (5 calibration anchors + 20 additional MR-positive loci) using TwoSampleMR (`mr_wald_ratio`), with concordant β and SE estimates; the full validation set, including all five calibration anchors, is provided in Supplementary Table S8.
 
 Multi-SNP IVW with weighted-median, MR-Egger, weighted-mode, MR-PRESSO (≥4 instruments), Steiger directionality, and leave-one-out sensitivities are pre-specified for the next phase but were not invoked in the present single-lead screen.
 
@@ -100,11 +103,14 @@ Tier assignments were pre-specified prior to results inspection:
 
 - **Tier 1A — Calibration anchors:** PCSK9, LPA, IL6R, F2R, ASGR1 — pre-specified positive controls; **NOT** counted as novel discovery.
 - **Tier 1A — Canonical non-novel loci:** APOE, ANGPTL4, CELSR2, FGF5, GALNT2 — known CAD/lipid/BP loci with target-level support; **NOT** counted as novel discovery.
-- **Tier 1B — Underexplored candidate targets:** MR-coloc-FinnGen supported underexplored proteins; deCODE pending. Eligibility: q < 0.05 + coloc.abf strong/very_strong (or coloc.susie pass) + FinnGen I9_CHD same-direction p < 0.05 + (preferred deCODE / eQTL support).
+- **Tier 1B — Underexplored candidate targets:** MR-coloc-FinnGen supported underexplored proteins, with deCODE cross-platform pQTL replication and eQTLGen mRNA support integrated where available. Eligibility: q < 0.05 + coloc.abf strong/very_strong (or coloc.susie pass) + FinnGen I9_CHD same-direction p < 0.05 + (preferred deCODE / eQTL support).
 - **Tier 1B-borderline:** F = 30–100 candidates passing extra-evidence gate (PP.H4 stable at p12 = 1×10⁻⁶, FinnGen replication, no artefact flag).
 - **Tier 2 — Unresolved locus-level signals:** Multi-protein clusters with shared causal likely (gene-level claim not made; locus-level claim only). Examples: 12 C1S/C1R complement; 15q26 FES/FURIN.
 - **Tier 2 — Other suggestive:** MR-positive but coloc weak/no, or replication missing.
 - **Tier 3:** MR-only (coloc and replication missing or failed); hypothesis-generating only.
+
+### 2.9.1 Sequential evidence adjudication
+Because the primary MR screen used one lead cis-pQTL per protein, the Wald estimate and single-causal colocalization should not be interpreted as statistically independent evidence streams. The Wald estimate screens whether the protein-increasing allele is associated with CAD risk, whereas colocalization evaluates whether the regional protein and CAD association patterns are consistent with a shared local genetic signal rather than linkage to a nearby variant. Similarly, FinnGen replication provides UKB-free outcome replication of the lead-variant direction and helps mitigate sample-overlap and chance findings, but it does not independently resolve the colocalization-versus-linkage problem when assessed at the same lead variant. We therefore interpret the framework as sequential evidence adjudication rather than independent causal proof. The inferential hierarchy was: (i) gene-level MR q-value as the discovery screen; (ii) coloc.abf as the primary locus-level sharing test; (iii) FinnGen I9_CHD as the UKB-free outcome replication layer; (iv) deCODE SomaScan as the cross-platform pQTL replication layer; and (v) eQTLGen whole-blood cis-eQTL as orthogonal mRNA support.
 
 ## 2.10 Cross-panel duplicate analyte handling
 
@@ -112,4 +118,4 @@ Eight Olink target analytes appear in multiple Olink Explore panels (Cardiometab
 
 ## 2.11 Reproducibility and software
 
-All analyses are scripted (R 4.5.2 with TwoSampleMR 0.7.5, coloc, susieR; Python 3.14 with polars, duckdb, synapseclient, pyliftover) with deterministic seeds. The full pipeline, configuration files, and tier-accounting reconciliation tables are provided in [public repository / OSF link to be filled]. Disk and bandwidth optimization required pre-built DuckDB indices (Aragam, FinnGen R12 × 3 endpoints, eQTLGen) and HTTP-range-based selective extraction from UKB-PPP and deCODE source archives; full instructions are in Supplementary File `disk_management.md`.
+All analyses are scripted (R 4.5.2 with TwoSampleMR 0.7.5, coloc, susieR; Python 3.14 with polars, duckdb, synapseclient, pyliftover) with deterministic seeds. The full pipeline, configuration files, and tier-accounting reconciliation tables are provided in this repository. Disk and bandwidth optimization required pre-built DuckDB indices (Aragam, FinnGen R12 × 3 endpoints, eQTLGen) and HTTP-range-based selective extraction from UKB-PPP and deCODE source archives; full instructions are in Supplementary File `disk_management.md`.

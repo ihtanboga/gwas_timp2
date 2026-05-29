@@ -6,7 +6,7 @@ Annotation kaynakları:
   - DGIdb GraphQL (gene-drug interactions)
   - Pharos GraphQL (target development level: Tclin/Tchem/Tbio/Tdark)
 
-Hedef gruplar (hocanın listesi):
+Hedef gruplar (listesi):
   - 5 calibration anchors
   - 5 canonical non-novel
   - 8 underexplored Tier 1B candidates

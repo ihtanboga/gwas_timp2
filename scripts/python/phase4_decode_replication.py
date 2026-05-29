@@ -41,7 +41,7 @@ GENE_FDR = ROOT / "results/mr/phase2/cad_aragam2022_ukbppp_fdr_gene.tsv"
 OUT_TSV = ROOT / "results/replication/decode_replication.tsv"
 OUT_MD = ROOT / "results/replication/decode_replication.md"
 
-# Hocanın 4E listesi
+# 4E listesi
 TARGETS = [
     # 8 underexplored Tier 1B candidates
     "FES", "TGFB1", "FN1", "HYOU1", "TIMP2", "LMOD1", "COL6A3", "INHBC",

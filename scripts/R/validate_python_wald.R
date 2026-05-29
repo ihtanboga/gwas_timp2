@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Python pipeline (phase2) Wald sonuçları vs R/TwoSampleMR Wald karşılaştırması.
-# Hocanın D17 kararı: anchors + 20 random hit; tolerans |β_diff| < 1e-6, |se_diff| < 1e-6.
+# D17 kararı: anchors + 20 random hit; tolerans |β_diff| < 1e-6, |se_diff| < 1e-6.
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -19,7 +19,7 @@ stopifnot(file.exists(GENE_FDR))
 df <- fread(GENE_FDR)
 
 # Anchor + pilot validation set
-anchor_genes <- c("PCSK9","LPA","IL6R","ANGPTL4","SORT1")  # hocanın istediği
+anchor_genes <- c("PCSK9","LPA","IL6R","ANGPTL4","SORT1")  # istediği
 # 20 rastgele OK hit (q<0.10 içinden, anchor değil)
 candidate <- df[status == "OK" & !gene %in% anchor_genes]
 candidate <- candidate[order(q_bh_gene)][1:200]   # top 200 q ranked

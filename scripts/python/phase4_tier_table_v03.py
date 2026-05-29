@@ -1,4 +1,4 @@
-"""v0.3 — Final tier table with hocanın 11-bölümlük talimatı uygulanmış.
+"""v0.3 — Final tier table (locked v0.3; companion to the submitted manuscript).
 
 Değişiklikler v0.2 → v0.3:
   - PDLIM7: Tier 1B promote YASAK; Tier 2 (no primary I9_CHD replication; sec endpoint supportive)
@@ -156,9 +156,8 @@ def main() -> int:
 
     # Markdown
     md = []
-    md.append("# Tier Table — DRAFT v0.3 — internal review (LOCKED)\n")
-    md.append("> **Scope:** internal review package; NOT submission-ready. Hocanın 11-bölümlük v0.3 kapatma talimatı uygulandı.")
-    md.append("> **Mail YOK; dış paylaşım YOK.**\n")
+    md.append("# Tier Table — v0.3 (locked; companion to the submitted manuscript)\n")
+    md.append("> **Scope:** Locked v0.3 tier table; companion to the submitted manuscript.\n")
     md.append("**v0.2 → v0.3 değişiklikleri:**")
     md.append("- **PDLIM7:** Tier 1B'ye PROMOTE YOK; Tier 2 secondary-endpoint-supportive (primary I9_CHD FinnGen p=0.116, post-hoc promotion yok).")
     md.append("- **PECAM1:** Tier 1B-borderline'dan **Tier 2 borderline-conflicted**'a düşürüldü (F=40 + deCODE p=0.78 no PASS + SuSiE no_coloc).")
@@ -223,7 +222,7 @@ def main() -> int:
     md.append("")
     md.append("## Story line\n")
     md.append("> *We do not maximize discovery count; we maximize interpretable and clinically credible target prioritization.*\n")
-    md.append("**Most-supported underexplored Tier 1B candidate:** TIMP2 (multi-layer convergence across MR, coloc.abf, coloc.susie, FinnGen, deCODE, eQTLGen).")
+    md.append("**Underexplored Tier 1B candidate with the most complete evidence profile:** TIMP2 (across MR, coloc.abf, coloc.susie, FinnGen, deCODE cross-platform pQTL replication, and eQTLGen; therapeutic direction unresolved).")
 
     OUT_MD.write_text("\n".join(md))
     print(f"Yazıldı:\n  {OUT_TSV}\n  {OUT_MD}\n  {OUT_ACCOUNTING}")

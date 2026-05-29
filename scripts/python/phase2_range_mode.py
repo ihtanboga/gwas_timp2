@@ -1,6 +1,6 @@
 """Faz 2A SPEED OVERRIDE: Range-based tar member extraction.
 
-Hocanın hız patch'i. Her protein için:
+hız patch'i. Her protein için:
   1. Synapse'ten pre-signed URL al (1 REST call).
   2. Tar header'ları sequentially sniff: 24 × 1 KB range request, 1 keep-alive Session.
   3. Sadece hedef chr member'ın offset+size'ını bul.

@@ -1,6 +1,6 @@
 """Faz 2A FDR — analyte-level + gene-level (UniProt collapsed).
 
-Hocanın D17 kararı: aynı UniProt farklı OID için iki seviye raporla.
+D17 kararı: aynı UniProt farklı OID için iki seviye raporla.
 
 Outputs:
   - results/mr/phase2/cad_aragam2022_ukbppp_fdr_analyte.tsv

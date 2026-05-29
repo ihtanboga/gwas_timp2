@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Faz 4C: Multi-protein same-locus cluster pQTL-pQTL coloc.
-# Hocanın D016: aynı CAD signal'ı paylaşıyorsa "unresolved cluster"; ayrıştığında ayrı target.
+# D016: aynı CAD signal'ı paylaşıyorsa "unresolved cluster"; ayrıştığında ayrı target.
 
 suppressPackageStartupMessages({
   library(coloc); library(data.table); library(arrow); library(yaml)
@@ -15,7 +15,7 @@ SUMMARY_MD <- file.path(OUT_DIR, "pqtl_pqtl_cluster_coloc.md")
 PARAMS <- yaml::read_yaml(file.path(ROOT, "config/analysis_params.yml"))
 P12 <- as.numeric(PARAMS$coloc$coloc_abf$p12)
 
-# Hocanın belirlediği cluster'lar
+# belirlediği cluster'lar
 clusters <- list(
   "15q26_FES_FURIN" = c("FES","FURIN"),
   "12_C1S_C1R" = c("C1S","C1R"),
@@ -77,7 +77,7 @@ fwrite(dt, SUMMARY_TSV, sep = "\t")
 md <- c(
   "# Faz 4C — pQTL-pQTL coloc (multi-protein cluster)",
   "",
-  "Aynı LD bloğunda iki protein hedefi MR-pozitif olduğunda, gerçekten aynı causal variant'ı mı paylaşıyorlar yoksa ayrı sinyaller mi? Hocanın D016 kuralı.",
+  "Aynı LD bloğunda iki protein hedefi MR-pozitif olduğunda, gerçekten aynı causal variant'ı mı paylaşıyorlar yoksa ayrı sinyaller mi? D016 kuralı.",
   "",
   "**Yorum:**",
   "- `shared_causal_likely` (PP.H4 ≥0.80 & H4/H3 ≥5): iki protein aynı causal variant tarafından regule ediliyor → **target unresolved**",

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Faz 3: coloc.abf primary + sensitivity (hocanın D003 reviz: p12=5e-6 primary).
+# Faz 3: coloc.abf primary + sensitivity (D003 reviz: p12=5e-6 primary).
 #
 # Input:  data/loci/<gene>__cad_locus.parquet
 # Output: results/coloc/<gene>__cad_coloc_abf.tsv  (per-target detail)

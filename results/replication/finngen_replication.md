@@ -3,7 +3,7 @@
 **Endpoints:** I9_CHD, I9_MI_STRICT, I9_IHD
 **Hedef sayısı:** 21
 
-Aynı yön + p<0.05 → Tier 1B onayı (hocanın D012 kuralı).
+Aynı yön + p<0.05 → Tier 1B onayı (D012 kuralı).
 
 ## I9_CHD (n_lookup=20, Tier 1B pass=18)
 

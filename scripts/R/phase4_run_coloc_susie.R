@@ -2,7 +2,7 @@
 # Faz 4B: coloc.susie + LD QC for 17 coloc-pass + multi-causal şüpheli loci.
 #
 # LD reference: 1000G phase 3 EUR (fallback). DENTIST + susie LD diagnostic.
-# Hocanın 2026-05-09 D5 kuralı: clean diagnostics → Tier decision; failed → supportive only.
+# 2026-05-09 D5 kuralı: clean diagnostics → Tier decision; failed → supportive only.
 
 suppressPackageStartupMessages({
   if (!requireNamespace("susieR", quietly = TRUE)) install.packages("susieR", repos = "https://cloud.r-project.org")
@@ -212,7 +212,7 @@ strong_susie <- ok[decision_susie %in% c("strong","very_strong")]
 md <- c(
   "# Faz 4B — coloc.susie + LD QC sonuçları",
   "",
-  "**LD reference:** 1000G phase 3 EUR (fallback per hocanın D5 kuralı).",
+  "**LD reference:** 1000G phase 3 EUR (fallback per D5 kuralı).",
   sprintf("**Hedef sayısı:** %d (17 abf-coloc-pass + multi-causal şüpheli)", length(target_genes)),
   sprintf("**OK status:** %d", nrow(ok)),
   sprintf("**Strong/very_strong (susie):** %d", nrow(strong_susie)),

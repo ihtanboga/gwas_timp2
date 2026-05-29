@@ -5,8 +5,8 @@ v0.1 LOCKED'a şu kanıt katmanlarını ekler:
     no_coloc_susie
   - deCODE: PASS (same_dir + p<0.05), NO_PANEL, ALLELE_MISMATCH
 
-Hocanın D6 LD QC kuralı: SuSiE FAIL → supportive only, no Tier 1 upgrade
-Hocanın D5: deCODE PASS Tier 1B promotion için preferred (zorunlu değil)
+D6 LD QC kuralı: SuSiE FAIL → supportive only, no Tier 1 upgrade
+D5: deCODE PASS Tier 1B promotion için preferred (zorunlu değil)
 """
 from __future__ import annotations
 
@@ -163,7 +163,7 @@ def main() -> int:
     md.append("**Yeni bulgular (v0.1'den v0.2'ye):**")
     md.append("- **APOE coloc.susie multi-causal recovery PASS** (PP.H4=1.000) — coloc.abf no_coloc dı; D006 doğrulandı.")
     md.append("- **C1S/C1R/FES/GALNT2/HYOU1/TGFB1/TIMP2/VAMP5/VAMP8/PDLIM7/FURIN** coloc.susie very_strong (multi-causal recovery).")
-    md.append("- **PCSK9 ve LPA coloc.susie no_coloc (PP.H4=0)** — 1000G EUR LD reference fragmentation; hocanın D6 LD QC kuralı: 'fallback LD severe mismatch → supportive only'. PCSK9 ve LPA için coloc.abf zaten very_strong; SuSiE sonucu LD QC fail olarak yorumlanır.")
+    md.append("- **PCSK9 ve LPA coloc.susie no_coloc (PP.H4=0)** — 1000G EUR LD reference fragmentation; D6 LD QC kuralı: 'fallback LD severe mismatch → supportive only'. PCSK9 ve LPA için coloc.abf zaten very_strong; SuSiE sonucu LD QC fail olarak yorumlanır.")
     md.append("- **8 hedef coloc.susie FAIL ('prior variance unreasonably large')**: CELSR2, COL6A3, FGF5, FN1, INHBC, LMOD1, SORT1, ANGPTL4. Bu LD mismatch göstergesidir; coloc.abf sonuçları primary kanıt olarak kalır, SuSiE supportive only.")
     md.append("- **deCODE replication:** 21 testable / 15 cross-platform PASS (FN1 3 aptamer concordant; TIMP2, LMOD1, INHBC PASS; APOE PASS; ASGR1 PASS; ANGPTL4 PASS; PDLIM7 PASS; PDZK1 PASS; C1S, C1R, IL6R PASS).")
     md.append("- **deCODE NOT_ON_PANEL:** LPA, CELSR2, F2R, FES, HYOU1, VAMP5 — SomaScan kapsamında değil.")
@@ -208,7 +208,7 @@ def main() -> int:
             )
     md.append("")
     md.append("## Notlar (v0.2)\n")
-    md.append("**SuSiE LD QC pas oranı:** 16 OK / 8 FAIL ('prior variance unreasonably large' = LD mismatch göstergesi). 1000G EUR LD reference UKB-PPP+Aragam summary statistics ile büyük loci'de fragmentation; bu hocanın D6 'fallback LD supportive only' kuralı devreye girer.")
+    md.append("**SuSiE LD QC pas oranı:** 16 OK / 8 FAIL ('prior variance unreasonably large' = LD mismatch göstergesi). 1000G EUR LD reference UKB-PPP+Aragam summary statistics ile büyük loci'de fragmentation; bu D6 'fallback LD supportive only' kuralı devreye girer.")
     md.append("\n**deCODE PASS oranı:** 15/21 testable. SomaScan panelinde olmayan 6 hedef (LPA, CELSR2, F2R, FES, HYOU1, VAMP5) için cross-platform replication mümkün değil — *not testable on this platform* olarak raporlanır.")
     md.append("\n**Yeni Tier 1B candidate güç değerlendirmesi (deCODE + SuSiE entegre):**")
     md.append("- **Multi-platform-validated** (coloc.abf + FinnGen + SuSiE + deCODE): TIMP2, INHBC")

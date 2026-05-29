@@ -2,7 +2,7 @@
 
 > Multi-tier evidence framework integrating proteome-wide cis-pQTL Mendelian randomization (UKB-PPP × Aragam 2022), single- and multi-causal colocalization, UK-Biobank-free FinnGen R12 replication, deCODE Ferkingstad 2021 cross-platform replication, and orthogonal whole-blood eQTLGen mRNA support.
 
-**Status:** DRAFT v0.3 (internal review). Public release pending collaborator approval.
+**Status:** Companion code and analysis outputs for the manuscript (under peer review). Tier results are locked at v0.3.
 
 
 ---
@@ -13,10 +13,10 @@ This is a **methods + analysis** project (not a discovery-counting paper). The c
 
 - **Calibration anchors** (PCSK9, LPA, IL6R, F2R, ASGR1) — pre-specified positive controls; not counted as discovery.
 - **Canonical non-novel loci** (APOE, ANGPTL4, CELSR2, FGF5, GALNT2) — known CAD/lipid biology recovered.
-- **Underexplored Tier 1B candidate targets** (FES, TGFB1, FN1, HYOU1, **TIMP2**, LMOD1, COL6A3, INHBC) — MR–coloc–FinnGen supported with multi-layer evidence accounting; deCODE cross-platform integrated where applicable.
-- **Unresolved multi-protein loci** (12 C1S/C1R complement; 15q26 FES/FURIN) — locus-level claims only.
+- **Underexplored Tier 1B candidate targets** (FES, TGFB1, FN1, HYOU1, **TIMP2**, LMOD1, COL6A3, INHBC) — supported through sequential MR → coloc → FinnGen adjudication, with deCODE cross-platform pQTL replication and eQTLGen mRNA support integrated where available.
+- **Unresolved multi-protein loci** (C1S/C1R complement; 15q26 FES/FURIN) — locus-level claims only.
 
-**TIMP2** emerged as the most-supported underexplored Tier 1B candidate (multi-layer convergence across MR, coloc.abf, coloc.susie, FinnGen, deCODE, eQTLGen).
+**TIMP2** is the underexplored Tier 1B candidate with the **most complete evidence profile** across MR screening, colocalization (coloc.abf + coloc.susie), UKB-free FinnGen replication, deCODE cross-platform pQTL replication, and eQTLGen mRNA support — presented as a candidate for follow-up, **with therapeutic direction unresolved**, not as an established therapeutic target.
 
 ---
 
@@ -132,7 +132,7 @@ All decision rules are version-controlled YAML in [`config/`](config/) and were 
 - **Multi-protein same-locus policy:** pairwise pQTL-pQTL coloc — shared causal → locus-level claim only (no gene-level target); distinct → independent targets; ambiguous → manual review with cluster flag.
 - **Soluble-receptor proxy biology** (IL6R, LDLR; APOB no-cis-pQTL): pre-specified pathway-direction interpretation rather than naïve plasma-protein direction.
 - **LD reference (coloc.susie):** UKB EUR preferred when available; 1000G EUR Phase 3 (n = 503) admissible as fallback with mandatory DENTIST / SuSiE-RSS LD-consistency diagnostics — loci with severe mismatch reported as supportive only.
-- **Sample-overlap policy:** Aragam 2022 CAD discovery includes UK Biobank in all three sub-streams (Cardiogram / Metabo / Exome); independent UK-Biobank-free replication is FinnGen R12 only (Nikpay 2015 is a subset of Aragam's Cardiogram stream and is not independent).
+- **Sample-overlap policy:** Aragam 2022 CAD discovery includes UK Biobank in all three sub-streams (Cardiogram / Metabo / Exome); UK-Biobank-free **outcome** replication is FinnGen R12 only (Nikpay 2015 is a subset of Aragam's Cardiogram stream and is not independent). FinnGen addresses sample-overlap and chance findings but does not by itself resolve linkage versus colocalization, which is colocalization's role — evidence is therefore adjudicated sequentially rather than treated as independent converging proof.
 
 See [`config/decision_overrides_phase1.yml`](config/decision_overrides_phase1.yml) and [`config/decision_overrides_phase4.yml`](config/decision_overrides_phase4.yml) for the full rule set.
 
@@ -140,13 +140,13 @@ See [`config/decision_overrides_phase1.yml`](config/decision_overrides_phase1.ym
 
 ## Reporting
 
-The analysis follows the [STROBE-MR](https://www.strobe-mr.org/) reporting guideline (manuscript and checklist not included in this public release).
+The analysis follows the [STROBE-MR](https://www.strobe-mr.org/) reporting guideline (manuscript and checklist are not included in this repository).
 
 ---
 
 ## Citation (placeholder)
 
-Tanboğa İH, et al. *A multi-tier evidence framework for cardiovascular protein drug-target adjudication: cis-Mendelian randomization, colocalization, and cross-platform replication.* (Manuscript in preparation, 2026.)
+Tanboğa İH, et al. *A multi-tier evidence framework for cardiovascular protein drug-target adjudication: cis-Mendelian randomization, colocalization, and cross-platform replication.* (Manuscript under review, 2026.)
 
 ---
 

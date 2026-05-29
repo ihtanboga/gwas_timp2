@@ -201,7 +201,7 @@ def main() -> int:
         f"**Endpoints:** {', '.join(args.endpoints)}",
         f"**Hedef sayısı:** {len(lead_info)}",
         "",
-        "Aynı yön + p<0.05 → Tier 1B onayı (hocanın D012 kuralı).",
+        "Aynı yön + p<0.05 → Tier 1B onayı (D012 kuralı).",
         "",
     ]
     for ep in args.endpoints:
