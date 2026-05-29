@@ -1,12 +1,12 @@
-"""Faz 4H: Druggability annotation for tier candidates.
+"""Phase 4H: Druggability annotation for tier candidates.
 
-Annotation kaynakları:
+Annotation sources:
   - Open Targets Platform GraphQL (target.tractability + knownDrugs)
   - ChEMBL REST (target_components__accession; mechanisms; drugs)
   - DGIdb GraphQL (gene-drug interactions)
   - Pharos GraphQL (target development level: Tclin/Tchem/Tbio/Tdark)
 
-Hedef gruplar (listesi):
+Target groups (the list):
   - 5 calibration anchors
   - 5 canonical non-novel
   - 8 underexplored Tier 1B candidates
@@ -14,7 +14,7 @@ Hedef gruplar (listesi):
   - C1S/C1R (cluster)
   - FES/FURIN (cluster)
 
-Çıktı: results/prioritization/druggability_annotation.tsv (Supplementary Table)
+Output: results/prioritization/druggability_annotation.tsv (Supplementary Table)
 """
 from __future__ import annotations
 
@@ -128,7 +128,7 @@ def chembl_drugs(target_id: str) -> list[dict]:
 
 
 def _drug_label(d: dict) -> str | None:
-    """ChEMBL drug record'tan okunabilir isim çıkar."""
+    """Extract a human-readable name from a ChEMBL drug record."""
     syn = d.get("molecule_synonyms") or []
     for s in syn:
         if isinstance(s, dict):
@@ -222,7 +222,7 @@ def main() -> int:
 
     print(f"Annotating {len(target_set)} targets across 4 sources...\n", flush=True)
 
-    # DGIdb tek seferde tüm liste
+    # DGIdb: the whole list in a single call
     dgi_data = dgidb([g for _, g in target_set])
     dgi_map = {n["name"]: n for n in (dgi_data.get("genes", {}).get("nodes") or [])}
 
@@ -278,7 +278,7 @@ def main() -> int:
     df.write_csv(OUT_TSV, separator="\t")
 
     # Markdown summary table
-    md = ["# Faz 4H — Druggability annotation (Supplementary Table)\n",
+    md = ["# Phase 4H — Druggability annotation (Supplementary Table)\n",
           "Sources: Open Targets Platform tractability + known drugs; ChEMBL approved drugs / mechanism action types; DGIdb curated interactions; Pharos target development level (TDL: Tclin > Tchem > Tbio > Tdark).\n",
           "Annotated groups: calibration anchors (5), canonical non-novel (5), Tier 1B underexplored (8), borderline (1), cluster members (3 — C1S/C1R/FURIN; FES already in Tier 1B).\n",
           "## Annotation table\n",
@@ -292,13 +292,13 @@ def main() -> int:
             f"{r['dgidb_interactions']} | {r['dgidb_approved_drugs'][:30]} | "
             f"{r['pharos_tdl']} |"
         )
-    md.append("\n## Notlar")
-    md.append("- **Pharos TDL kategorileri:** Tclin = approved-drug target; Tchem = potent small-molecule binder; Tbio = biology-only; Tdark = relatively unstudied.")
+    md.append("\n## Notes")
+    md.append("- **Pharos TDL categories:** Tclin = approved-drug target; Tchem = potent small-molecule binder; Tbio = biology-only; Tdark = relatively unstudied.")
     md.append("- **Open Targets tractability modalities:** small molecule, antibody, PROTAC, etc. — represented if `value=true` in the tractability assessment.")
     md.append("- **PDE5A** (druggable_known_target, directionally_ambiguous) is not in this list because it was not selected for cross-platform annotation in v0.1; will be added if PDE5A is reassessed in v0.2.")
     md.append("- This annotation supports the manuscript framework (drug-target adjudication) but is intentionally light: full prioritization scoring with Tier 1B / Tier 2 weighting is deferred to a follow-up paper.")
     OUT_MD.write_text("\n".join(md))
-    print(f"\nÇıktılar:\n  {OUT_TSV}\n  {OUT_MD}")
+    print(f"\nOutputs:\n  {OUT_TSV}\n  {OUT_MD}")
     return 0
 
 

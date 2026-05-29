@@ -1,7 +1,7 @@
-# Faz 1 pilot için uzman danışman onaylı karar overrides.
-# Kaynak: 2026-05-08 e-posta — uzman danışman değerlendirmesi.
-# Bu dosya analysis_params.yml + data_registry.yml ile birlikte okunur;
-# çakışma durumunda BU dosya geçerli (Faz 1 için).
+# Collaborator-approved decision overrides for the Phase 1 pilot.
+# Source: 2026-05-08 email — collaborator review.
+# This file is read together with analysis_params.yml + data_registry.yml;
+# in case of conflict, THIS file takes precedence (for Phase 1).
 
 decision_overrides_for_phase1:
   sample_overlap:
@@ -9,10 +9,10 @@ decision_overrides_for_phase1:
     reason: "maximum CAD power; UKB overlap handled by mandatory replication"
     tier1_requires_non_ukb_replication: true
     non_ukb_replication:
-      - cad_finngen_r12         # gerçekten bağımsız Finnish kohort
-    # NOT: cad_cardiogram_2015 (Nikpay) Aragam 'Cardiogram' stream'inde DAHİL,
-    # bu yüzden bağımsız replication kaynağı olarak SAYILMAZ. Raporda
-    # "concordant subset of Aragam" olarak gösterilebilir, Tier 1 kararına etki etmez.
+      - cad_finngen_r12         # genuinely independent Finnish cohort
+    # NOTE: cad_cardiogram_2015 (Nikpay) is INCLUDED in the Aragam 'Cardiogram' stream,
+    # therefore it is NOT counted as an independent replication source. In the report
+    # it may be shown as a "concordant subset of Aragam"; it does not affect the Tier 1 decision.
     nikpay_2015_status: included_in_aragam_not_independent
     mrlap:
       required: false

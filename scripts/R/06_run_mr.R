@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 06_run_mr.R
-# Primary MR: çoklu-SNP -> IVW random effects; tek-SNP -> Wald ratio.
-# F_min, F_mean, n_instruments, beta, se, p, OR (95% CI) raporlanır.
+# Primary MR: multi-SNP -> IVW random effects; single-SNP -> Wald ratio.
+# Reports F_min, F_mean, n_instruments, beta, se, p, OR (95% CI).
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -12,4 +12,4 @@ suppressPackageStartupMessages({
 })
 
 # TODO: implement
-stop("06_run_mr.R: implement after Faz 1.")
+stop("06_run_mr.R: implement after Phase 1.")

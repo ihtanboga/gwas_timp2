@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# Faz 4C: Multi-protein same-locus cluster pQTL-pQTL coloc.
-# D016: aynı CAD signal'ı paylaşıyorsa "unresolved cluster"; ayrıştığında ayrı target.
+# Phase 4C: Multi-protein same-locus cluster pQTL-pQTL coloc.
+# D016: if they share the same CAD signal, "unresolved cluster"; when they separate, distinct target.
 
 suppressPackageStartupMessages({
   library(coloc); library(data.table); library(arrow); library(yaml)
@@ -15,7 +15,7 @@ SUMMARY_MD <- file.path(OUT_DIR, "pqtl_pqtl_cluster_coloc.md")
 PARAMS <- yaml::read_yaml(file.path(ROOT, "config/analysis_params.yml"))
 P12 <- as.numeric(PARAMS$coloc$coloc_abf$p12)
 
-# belirlediği cluster'lar
+# identified clusters
 clusters <- list(
   "15q26_FES_FURIN" = c("FES","FURIN"),
   "12_C1S_C1R" = c("C1S","C1R"),
@@ -31,7 +31,7 @@ run_pqtl_pqtl <- function(g1, g2) {
   }
   d1 <- as.data.frame(read_parquet(p1))
   d2 <- as.data.frame(read_parquet(p2))
-  # SNP eşleşmesi: chr+pos_grch37+ea_pqtl+oa_pqtl
+  # SNP matching: chr+pos_grch37+ea_pqtl+oa_pqtl
   m <- merge(d1, d2,
              by = c("chr", "pos_grch37", "ea_pqtl", "oa_pqtl"),
              suffixes = c("_g1","_g2"))
@@ -75,16 +75,16 @@ dt <- rbindlist(rows, fill = TRUE)
 fwrite(dt, SUMMARY_TSV, sep = "\t")
 
 md <- c(
-  "# Faz 4C — pQTL-pQTL coloc (multi-protein cluster)",
+  "# Phase 4C — pQTL-pQTL coloc (multi-protein cluster)",
   "",
-  "Aynı LD bloğunda iki protein hedefi MR-pozitif olduğunda, gerçekten aynı causal variant'ı mı paylaşıyorlar yoksa ayrı sinyaller mi? D016 kuralı.",
+  "When two protein targets in the same LD block are MR-positive, do they truly share the same causal variant or are they distinct signals? Rule D016.",
   "",
-  "**Yorum:**",
-  "- `shared_causal_likely` (PP.H4 ≥0.80 & H4/H3 ≥5): iki protein aynı causal variant tarafından regule ediliyor → **target unresolved**",
-  "- `distinct_causal_likely` (PP.H3 ≥0.80): farklı causal variantlar → her iki protein bağımsız hedef adayı",
-  "- `ambiguous`: ne biri ne diğeri net",
+  "**Interpretation:**",
+  "- `shared_causal_likely` (PP.H4 ≥0.80 & H4/H3 ≥5): both proteins are regulated by the same causal variant → **target unresolved**",
+  "- `distinct_causal_likely` (PP.H3 ≥0.80): distinct causal variants → each protein is an independent target candidate",
+  "- `ambiguous`: neither is clear",
   "",
-  "## Cluster sonuçları",
+  "## Cluster results",
   "",
   "| Cluster | Protein 1 | Protein 2 | n_intersect | PP.H4 | PP.H3 | H4/H3 | Decision |",
   "|---------|-----------|-----------|------------:|------:|------:|------:|----------|"
@@ -100,4 +100,4 @@ for (i in seq_len(nrow(dt))) {
                        ifelse(is.na(r$decision), r$status, r$decision)))
 }
 writeLines(md, SUMMARY_MD)
-cat(sprintf("\nYazıldı: %s\n%s\n", SUMMARY_TSV, SUMMARY_MD))
+cat(sprintf("\nWritten: %s\n%s\n", SUMMARY_TSV, SUMMARY_MD))

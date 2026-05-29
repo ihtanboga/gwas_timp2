@@ -1,6 +1,6 @@
-"""v0.3 — deCODE replication accounting (gene-level + aptamer-level ayrımı).
+"""v0.3 — deCODE replication accounting (gene-level vs aptamer-level was separated).
 
-3.3 talebi: manuscript ana metinde gene-level sayılar; supp'da aptamer-level.
+3.3 requirement: gene-level numbers in the manuscript main text; aptamer-level in the supplement.
 """
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ def main() -> int:
     df = pl.read_csv(DECODE, separator="\t", infer_schema_length=10000)
     if MANUAL_FIX.exists():
         mfix = pl.read_csv(MANUAL_FIX, separator="\t", infer_schema_length=10000)
-        # mfix sonuçlarını df'ye merge et — gene+aptamer overrride
-        # Aslen df'deki ALLELE_MISMATCH satırlarını mfix ile değiştir
+        # Merge mfix results into df — override on gene+aptamer
+        # In effect, replace the ALLELE_MISMATCH rows in df with mfix
         for r in mfix.iter_rows(named=True):
             mask = (pl.col("gene") == r["gene"]) & (pl.col("aptamer") == r["aptamer"])
             # Status update
@@ -46,8 +46,8 @@ def main() -> int:
     }])
 
     # ============ GENE-LEVEL ============
-    # Gene başına: PASS (en az 1 aptamer cross-platform PASS) varsa PASS,
-    # yoksa OK_no_pass / NOT_ON_PANEL / ALLELE_MISMATCH / STRUCTURALLY_COMPLEX
+    # Per gene: PASS if at least 1 aptamer is cross-platform PASS,
+    # otherwise OK_no_pass / NOT_ON_PANEL / ALLELE_MISMATCH / STRUCTURALLY_COMPLEX
     gene_rows = []
     for gene in sorted(set(df["gene"].to_list())):
         sub = df.filter(pl.col("gene") == gene)

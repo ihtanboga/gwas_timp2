@@ -189,7 +189,7 @@ outcomes:
 
   cardiac_mri_lv_ukb:
     type: quantitative
-    role: mechanistic_support_only            # collaborator: causal/replication evidence DEĞİL
+    role: mechanistic_support_only            # collaborator: not causal/replication evidence
     sample_overlap_with_ukbppp: true
     sample_overlap_flag: high
     contributes_to_tier_score: false

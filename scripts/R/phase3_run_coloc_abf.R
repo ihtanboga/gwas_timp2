@@ -1,10 +1,10 @@
 #!/usr/bin/env Rscript
-# Faz 3: coloc.abf primary + sensitivity (D003 reviz: p12=5e-6 primary).
+# Phase 3: coloc.abf primary + sensitivity (D003 revision: p12=5e-6 primary).
 #
 # Input:  data/loci/<gene>__cad_locus.parquet
 # Output: results/coloc/<gene>__cad_coloc_abf.tsv  (per-target detail)
-#         results/coloc/cad_coloc_summary.tsv     (master tablo)
-#         results/coloc/cad_coloc_summary.md      (insan-okur özet)
+#         results/coloc/cad_coloc_summary.tsv     (master table)
+#         results/coloc/cad_coloc_summary.md      (human-readable summary)
 
 suppressPackageStartupMessages({
   if (!requireNamespace("coloc", quietly = TRUE)) install.packages("coloc", repos = "https://cloud.r-project.org")
@@ -44,7 +44,7 @@ run_coloc_abf <- function(loc_path) {
   )
   s_mean <- mean(d$s_aragam, na.rm = TRUE)
   ds_cad <- list(
-    snp = d$snp_pqtl,    # aynı snp listesi (matched zaten)
+    snp = d$snp_pqtl,    # same snp list (already matched)
     beta = d$beta_aragam, varbeta = d$varbeta_aragam,
     MAF = d$maf_aragam, N = round(mean(d$n_total_aragam, na.rm = TRUE)),
     type = "cc", s = s_mean
@@ -68,7 +68,7 @@ run_coloc_abf <- function(loc_path) {
 }
 
 files <- list.files(LOCI_DIR, pattern = "__cad_locus\\.parquet$", full.names = TRUE)
-cat(sprintf("\nLoci dosyası: %d\n", length(files)))
+cat(sprintf("\nLoci files: %d\n", length(files)))
 
 rows <- list()
 for (i in seq_along(files)) {
@@ -112,21 +112,21 @@ for (i in seq_along(files)) {
 
 dt <- rbindlist(rows, fill = TRUE)
 fwrite(dt, SUMMARY_TSV, sep = "\t")
-cat(sprintf("\nÖzet TSV: %s\n", SUMMARY_TSV))
+cat(sprintf("\nSummary TSV: %s\n", SUMMARY_TSV))
 
-# Markdown rapor
+# Markdown report
 ok <- dt[status == "OK"]
 strong <- ok[PP.H4 >= STRONG & H4_H3 >= 5]
 verystrong <- ok[PP.H4 >= VERY & H4_H3 >= 10]
 md <- c(
-  "# Faz 3 — coloc.abf primary sonuçları",
+  "# Phase 3 — coloc.abf primary results",
   "",
   sprintf("**Priors (collaborator-approved (D003 revised)):** p1=%.0e, p2=%.0e, p12=%.0e", P1, P2, P12_PRIMARY),
   sprintf("**Sensitivity p12:** %s", paste(P12_SENS, collapse = ", ")),
-  sprintf("**Eşikler:** strong = PP.H4 ≥%.2f & H4/H3 ≥5, very strong = PP.H4 ≥%.2f & H4/H3 ≥10", STRONG, VERY),
+  sprintf("**Thresholds:** strong = PP.H4 ≥%.2f & H4/H3 ≥5, very strong = PP.H4 ≥%.2f & H4/H3 ≥10", STRONG, VERY),
   "",
-  "## Sayılar",
-  sprintf("- Toplam loci: %d", nrow(dt)),
+  "## Counts",
+  sprintf("- Total loci: %d", nrow(dt)),
   sprintf("- OK: %d", nrow(ok)),
   sprintf("- **Strong colocalization (PP.H4 ≥ %.2f & H4/H3 ≥ 5):** %d", STRONG, nrow(strong)),
   sprintf("- **Very strong (PP.H4 ≥ %.2f & H4/H3 ≥ 10):** %d", VERY, nrow(verystrong)),
@@ -143,5 +143,5 @@ for (i in seq_len(nrow(strong[order(-PP.H4)]))) {
                        rr[["PPH4_p12_1e-06"]], rr[["PPH4_p12_1e-04"]]))
 }
 writeLines(md, SUMMARY_MD)
-cat(sprintf("Özet MD: %s\n", SUMMARY_MD))
+cat(sprintf("Summary MD: %s\n", SUMMARY_MD))
 cat(sprintf("\nStrong: %d, Very strong: %d\n", nrow(strong), nrow(verystrong)))

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# Python pipeline (phase2) Wald sonuçları vs R/TwoSampleMR Wald karşılaştırması.
-# D17 kararı: anchors + 20 random hit; tolerans |β_diff| < 1e-6, |se_diff| < 1e-6.
+# Comparison of Python pipeline (phase2) Wald results vs R/TwoSampleMR Wald.
+# D17 decision: 5 anchors + 20 additional MR-positive loci; tolerance |β_diff| < 1e-6, |se_diff| < 1e-6.
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -19,17 +19,17 @@ stopifnot(file.exists(GENE_FDR))
 df <- fread(GENE_FDR)
 
 # Anchor + pilot validation set
-anchor_genes <- c("PCSK9","LPA","IL6R","ANGPTL4","SORT1")  # istediği
-# 20 rastgele OK hit (q<0.10 içinden, anchor değil)
+anchor_genes <- c("PCSK9","LPA","IL6R","ANGPTL4","SORT1")  # specified
+# 20 additional OK hits (from q<0.10, non-anchor)
 candidate <- df[status == "OK" & !gene %in% anchor_genes]
 candidate <- candidate[order(q_bh_gene)][1:200]   # top 200 q ranked
 random_pick <- sample(seq_len(nrow(candidate)), 20)
 random_genes <- candidate$gene[random_pick]
 
 genes <- unique(c(anchor_genes, random_genes))
-cat("Test gen sayısı:", length(genes), "\n")
+cat("Number of test genes:", length(genes), "\n")
 cat("Anchors:", paste(anchor_genes, collapse=", "), "\n")
-cat("Random:", paste(random_genes, collapse=", "), "\n\n")
+cat("Additional:", paste(random_genes, collapse=", "), "\n\n")
 
 results <- list()
 for (g in genes) {
@@ -39,8 +39,8 @@ for (g in genes) {
     next
   }
 
-  # TwoSampleMR Wald: tek SNP için exposure ve outcome harmonized data ile mr() çağır.
-  # Manuel format:
+  # TwoSampleMR Wald: for a single SNP, call mr() with harmonized exposure and outcome data.
+  # Manual format:
   exp <- data.frame(
     SNP=r$lead_id, beta.exposure=r$beta_x, se.exposure=r$se_x,
     effect_allele.exposure=r$effect_allele, other_allele.exposure=r$other_allele,
@@ -53,7 +53,7 @@ for (g in genes) {
     eaf.outcome=r$eaf, outcome="CAD", id.outcome="cad_aragam2022", mr_keep.outcome=TRUE,
     pval.outcome=r$p_y
   )
-  # Allele zaten Python tarafında harmonize edildi (flip sign uygulandı), bu yüzden
+  # Alleles were already harmonized on the Python side (sign flip applied), so
   # action=2 (assume forward strand, no further flipping needed).
   dat <- harmonise_data(exp, out, action=2)
   if (nrow(dat) == 0 || !dat$mr_keep[1]) {
@@ -87,19 +87,19 @@ for (g in genes) {
 
 resdf <- rbindlist(results, fill=TRUE)
 fwrite(resdf, OUT_TSV, sep="\t")
-cat("\n=== Sonuçlar (", nrow(resdf), "row) ===\n", sep="")
+cat("\n=== Results (", nrow(resdf), "rows) ===\n", sep="")
 print(resdf[, .(gene, is_anchor, status, beta_diff, se_diff, pass_beta, pass_se)])
 
 n_ok <- sum(resdf$status == "OK", na.rm=TRUE)
 n_pass <- sum(resdf$pass_beta & resdf$pass_se, na.rm=TRUE)
 
-# Markdown raporu
+# Markdown report
 md <- c(
-  "# Python phase2 Wald vs R/TwoSampleMR Wald karşılaştırması",
+  "# Python phase2 Wald vs R/TwoSampleMR Wald comparison",
   "",
-  paste("**Test edilen:**", nrow(resdf), "(5 anchor +", nrow(resdf)-5, "rastgele top hit)"),
+  paste("**Tested:**", nrow(resdf), "(5 anchors +", nrow(resdf)-5, "additional MR-positive loci)"),
   paste("**OK status:**", n_ok),
-  paste0("**Bire bir geçti (|β_diff|<1e-6 ve |se_diff|<1e-6):** ", n_pass, "/", n_ok),
+  paste0("**Concordant (|β_diff|<1e-6 and |se_diff|<1e-6):** ", n_pass, "/", n_ok),
   "",
   "## Anchors",
   "",
@@ -115,7 +115,7 @@ for (i in seq_len(nrow(resdf))) {
     if (isTRUE(rr$pass_beta) && isTRUE(rr$pass_se)) "✅" else "❌"
   ))
 }
-md <- c(md, "", "## Random hits (top FDR-ranked, ex-anchor)", "",
+md <- c(md, "", "## Additional MR-positive loci (top FDR-ranked, ex-anchor)", "",
   "| Gene | β diff | SE diff | Pass |",
   "|------|--------|---------|------|"
 )
@@ -131,11 +131,11 @@ for (i in seq_len(nrow(resdf))) {
 }
 
 writeLines(md, OUT_MD)
-cat("\nYazıldı:\n  ", OUT_TSV, "\n  ", OUT_MD, "\n", sep="")
+cat("\nWritten:\n  ", OUT_TSV, "\n  ", OUT_MD, "\n", sep="")
 
 if (n_pass < n_ok) {
-  cat("\n⚠️  ", n_ok - n_pass, " satırda Python ↔ R uyumsuzluk var. Coloc'a başlama.\n", sep="")
+  cat("\n⚠️  Python ↔ R discordance in ", n_ok - n_pass, " rows. Do not start coloc.\n", sep="")
   quit(status=1)
 } else {
-  cat("\n✅ Bire bir uyum. Coloc başlanabilir.\n")
+  cat("\n✅ Concordant. Coloc can be started.\n")
 }

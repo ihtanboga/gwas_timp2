@@ -32,13 +32,13 @@ def bh_fdr(pvals: list[float]) -> list[float]:
 def main() -> int:
     snapshots = sorted(PRE.glob("snapshot_*.tsv"))
     if not snapshots:
-        print("Snapshot bulunamadı.", file=sys.stderr); return 1
+        print("Snapshot not found.", file=sys.stderr); return 1
     raw = snapshots[-1]
     stamp = raw.stem.replace("snapshot_", "")
     print(f"Snapshot: {raw.name}\n")
 
     df = pl.read_csv(raw, separator="\t")
-    print(f"Toplam satır: {len(df)}")
+    print(f"Total rows: {len(df)}")
     ok = df.filter(pl.col("status") == "OK").with_columns(
         pl.col("wald_p").cast(pl.Float64),
         pl.col("OR").cast(pl.Float64),
@@ -60,7 +60,7 @@ def main() -> int:
     full = ok.sort("q_bh")
     sh10 = full.filter(pl.col("q_bh") < 0.10)
     sh05 = full.filter(pl.col("q_bh") < 0.05)
-    print(f"\nBH-FDR (n={len(ok)} test edildi)")
+    print(f"\nBH-FDR (n={len(ok)} tested)")
     print(f"  q < 0.05: {len(sh05)}")
     print(f"  q < 0.10: {len(sh10)}")
 
@@ -76,8 +76,8 @@ def main() -> int:
     md = []
     md.append(f"# Preliminary FDR ({stamp})\n")
     md.append(f"Snapshot: `{raw.name}`")
-    md.append(f"Toplam satır: {len(df)}, OK: {len(ok)}\n")
-    md.append("## Status dağılımı\n| status | n |\n|--------|---|")
+    md.append(f"Total rows: {len(df)}, OK: {len(ok)}\n")
+    md.append("## Status distribution\n| status | n |\n|--------|---|")
     for r in df.group_by("status").len().sort("len", descending=True).iter_rows(named=True):
         md.append(f"| {r['status']} | {r['len']} |")
     md.append("")
@@ -91,17 +91,17 @@ def main() -> int:
             f"{r['wald_p']:.2e} | {r['q_bh']:.2e} | {r['F_stat']:.0f} | {r['aragam_meta']} | {r['special_biology_flag']} |"
         )
     md.append("")
-    md.append(f"## Suggestive q<0.10 (q≥0.05 ek)\n")
+    md.append(f"## Suggestive q<0.10 (additional with q≥0.05)\n")
     extra = sh10.filter(pl.col("q_bh") >= 0.05)
     if len(extra) == 0:
-        md.append("_(yok)_")
+        md.append("_(none)_")
     else:
         md.append("| Gene | OR | p | q | Flag |")
         md.append("|------|------|---|---|------|")
         for r in extra.iter_rows(named=True):
             md.append(f"| {r['gene']} | {r['OR']:.3f} | {r['wald_p']:.2e} | {r['q_bh']:.2e} | {r['special_biology_flag']} |")
     md.append("")
-    md.append("## Special biology flag'li hedefler\n")
+    md.append("## Targets with a special biology flag\n")
     flagged = full.filter(pl.col("special_biology_flag") != "")
     if len(flagged) > 0:
         md.append("| Gene | Flag | OR | p | q |")
@@ -109,12 +109,12 @@ def main() -> int:
         for r in flagged.iter_rows(named=True):
             md.append(f"| {r['gene']} | {r['special_biology_flag']} | {r['OR']:.3f} | {r['wald_p']:.2e} | {r['q_bh']:.2e} |")
     else:
-        md.append("_(yok — bu snapshot'a kadar IL6R/APOB/LDLR yapılmamış olabilir)_")
+        md.append("_(none — IL6R/APOB/LDLR may not have been processed up to this snapshot)_")
     md.append("")
-    md.append(f"\n_Not: Bu preliminary; tarama ~{1213}/{2862} ({100*1213/2862:.0f}%) noktasında. Tam tarama bittiğinde production FDR otomatik çalışacak._")
+    md.append(f"\n_Note: This is preliminary; the screen is at ~{1213}/{2862} ({100*1213/2862:.0f}%). When the full screen completes, the production FDR will run automatically._")
     out_md.write_text("\n".join(md))
 
-    print(f"\nÇıktılar:")
+    print(f"\nOutputs:")
     print(f"  {out_fdr}")
     print(f"  {out_q10}")
     print(f"  {out_q05}")

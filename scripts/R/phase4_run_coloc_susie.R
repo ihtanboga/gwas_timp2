@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
-# Faz 4B: coloc.susie + LD QC for 17 coloc-pass + multi-causal şüpheli loci.
+# Phase 4B: coloc.susie + LD QC for 17 coloc-pass + suspected multi-causal loci.
 #
 # LD reference: 1000G phase 3 EUR (fallback). DENTIST + susie LD diagnostic.
-# 2026-05-09 D5 kuralı: clean diagnostics → Tier decision; failed → supportive only.
+# 2026-05-09 rule D5: clean diagnostics → Tier decision; failed → supportive only.
 
 suppressPackageStartupMessages({
   if (!requireNamespace("susieR", quietly = TRUE)) install.packages("susieR", repos = "https://cloud.r-project.org")
@@ -20,30 +20,30 @@ SUMMARY_MD <- file.path(OUT_DIR, "cad_coloc_susie_summary.md")
 ABF_SUMMARY <- file.path(ROOT, "results/coloc/cad_coloc_summary.tsv")
 abf_dt <- fread(ABF_SUMMARY)
 
-# Hangi hedefler coloc.susie'ye girecek?
+# Which targets enter coloc.susie?
 # - 17 coloc-pass (decision == strong/very_strong)
-# - 5 multi-causal şüpheli (LPA, APOE, ANGPTL4, VAMP5, VAMP8)
-# - FES/FURIN cluster için FURIN (FES zaten coloc-pass listede)
+# - 5 suspected multi-causal (LPA, APOE, ANGPTL4, VAMP5, VAMP8)
+# - FURIN for the FES/FURIN cluster (FES is already in the coloc-pass list)
 target_genes <- c(
   abf_dt[decision %in% c("strong","very_strong")]$gene,
   c("LPA","APOE","ANGPTL4","VAMP5","VAMP8","FURIN","SORT1")
 )
 target_genes <- unique(target_genes)
-cat(sprintf("Hedef sayısı: %d\n", length(target_genes)))
+cat(sprintf("Target count: %d\n", length(target_genes)))
 cat(paste(target_genes, collapse = ", "), "\n\n")
 
-# Per-locus LD matrix elde etmek için plink kullanan helper
+# helper that uses plink to obtain the per-locus LD matrix
 plink_bin <- Sys.which("plink")
 if (plink_bin == "") plink_bin <- Sys.which("plink2")
-if (plink_bin == "") stop("plink/plink2 bulunamadı. brew install plink2 yap.")
+if (plink_bin == "") stop("plink/plink2 not found. Run brew install plink2.")
 cat("plink:", plink_bin, "\n")
 
 if (!file.exists(paste0(LD_BFILE, ".bed"))) {
-  stop(sprintf("LD bfile yok: %s.bed", LD_BFILE))
+  stop(sprintf("LD bfile missing: %s.bed", LD_BFILE))
 }
 
 extract_ld_matrix <- function(chrom, start_grch37, end_grch37, snp_list, tmp_prefix) {
-  # Plink ile lokus bölgesinde LD matrix .ld dosyası üret
+  # Use plink to produce an LD matrix .ld file over the locus region
   rng <- sprintf("%s\t%d\t%d\tlocus", chrom, start_grch37, end_grch37)
   range_file <- paste0(tmp_prefix, ".range.txt")
   writeLines(rng, range_file)
@@ -68,9 +68,9 @@ run_susie_locus <- function(parquet_path, gene) {
   d <- as.data.frame(read_parquet(parquet_path))
   if (nrow(d) < 200) return(list(status = "FEW_SNPS", n = nrow(d)))
 
-  # ID için chr:pos:ref:alt:imp:v1 → chr:pos için kısalt; PLINK SNP ID format eşleşmesi gerek
-  # 1000G bfile'da ID'ler büyük olasılıkla rsid. Plink --extract --range ile bölgesel filtre
-  # daha güvenli. Burada chr_pos_grch37 üzerinden range giriyoruz.
+  # ID is chr:pos:ref:alt:imp:v1 → shorten to chr:pos; PLINK SNP ID format must match.
+  # In the 1000G bfile the IDs are most likely rsids. A regional filter via
+  # plink --extract --range is safer. Here we pass the range via chr_pos_grch37.
   chrom <- as.character(d$chr[1])
   pos_min <- min(d$pos_grch37)
   pos_max <- max(d$pos_grch37)
@@ -107,7 +107,7 @@ run_susie_locus <- function(parquet_path, gene) {
   # Some -nan in LD matrix → 0
   ld_sub[is.na(ld_sub)] <- 0
   diag(ld_sub) <- 1
-  # coloc/susie LD matrix dimnames şart (rownames == colnames == snp ID)
+  # coloc/susie LD matrix dimnames are required (rownames == colnames == snp ID)
   dimnames(ld_sub) <- list(d_matched$snp_pqtl, d_matched$snp_pqtl)
 
   # SuSiE for pQTL
@@ -123,7 +123,7 @@ run_susie_locus <- function(parquet_path, gene) {
   }
 
   # SuSiE diagnostic — Lambda metric (LD consistency)
-  # Susie verir alpha matrices; convergence check
+  # SuSiE returns alpha matrices; convergence check
   # Simple proxy: check if any credible set found
   cs1 <- susie_get_cs(s1, coverage = 0.95)
   cs2 <- susie_get_cs(s2, coverage = 0.95)
@@ -210,14 +210,14 @@ fwrite(joined, file.path(OUT_DIR, "cad_coloc_susie_vs_abf.tsv"), sep = "\t")
 ok <- dt[status == "OK"]
 strong_susie <- ok[decision_susie %in% c("strong","very_strong")]
 md <- c(
-  "# Faz 4B — coloc.susie + LD QC sonuçları",
+  "# Phase 4B — coloc.susie + LD QC results",
   "",
-  "**LD reference:** 1000G phase 3 EUR (fallback per D5 kuralı).",
-  sprintf("**Hedef sayısı:** %d (17 abf-coloc-pass + multi-causal şüpheli)", length(target_genes)),
+  "**LD reference:** 1000G phase 3 EUR (fallback per rule D5).",
+  sprintf("**Target count:** %d (17 abf-coloc-pass + suspected multi-causal)", length(target_genes)),
   sprintf("**OK status:** %d", nrow(ok)),
   sprintf("**Strong/very_strong (susie):** %d", nrow(strong_susie)),
   "",
-  "## SuSiE coloc-pass hedefler",
+  "## SuSiE coloc-pass targets",
   "",
   "| Gene | n_matched | cs_pqtl | cs_cad | cs_pairs | PP.H4 | H4/H3 | decision |",
   "|------|----------:|--------:|-------:|---------:|------:|------:|----------|"
@@ -248,5 +248,5 @@ for (g in target_genes) {
                        g, a$decision, s$decision_susie, a$PP.H4, s$PP.H4_susie, comment))
 }
 writeLines(md, SUMMARY_MD)
-cat(sprintf("\nÖzet: %s\n%s\n", SUMMARY_TSV, SUMMARY_MD))
-cat(sprintf("\nSuSiE strong/very_strong: %d hedef\n", nrow(strong_susie)))
+cat(sprintf("\nSummary: %s\n%s\n", SUMMARY_TSV, SUMMARY_MD))
+cat(sprintf("\nSuSiE strong/very_strong: %d targets\n", nrow(strong_susie)))

@@ -1,7 +1,7 @@
 """v0.3 — coloc.susie summary fixed with proper LD-QC accounting.
 
-3.1 talebi: gerçek decision label kontrol + per-locus interpretation.
-Kolonlar: gene, n_matched, cs_pqtl, cs_cad, cs_pairs, max_pair_PP.H4,
+3.1 request: verify the actual decision label + per-locus interpretation.
+Columns: gene, n_matched, cs_pqtl, cs_cad, cs_pairs, max_pair_PP.H4,
           decision_fixed, ld_qc_status, interpretation
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ def main() -> int:
 
         out: dict = {"gene": gene}
 
-        # SuSiE convergence FAIL ile başlayanları LD QC fail diye işaretle
+        # mark entries starting with SuSiE convergence FAIL as LD QC fail
         if status.startswith("COLOC_SUSIE_FAIL"):
             out.update({
                 "n_matched": None,
@@ -134,7 +134,7 @@ def main() -> int:
             f"{r['interpretation']} |"
         )
     OUT_MD.write_text("\n".join(md))
-    print(f"Yazıldı:\n  {OUT}\n  {OUT_MD}")
+    print(f"Written:\n  {OUT}\n  {OUT_MD}")
     print()
     print(f"Counts: very_strong={n_vstrong}, strong={n_strong}, no_coloc={n_no}, "
           f"LD_FAIL={n_fail}, fragmentation_warn={n_warn}")

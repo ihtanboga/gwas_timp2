@@ -1,7 +1,7 @@
 library(testthat)
 
-# Bu testler 04_harmonize_sumstats.R'da implement edilecek `harmonise_alleles()`
-# fonksiyonu için çalışır. İskelet — gerçek implementasyon Faz 1'de.
+# These tests target the `harmonise_alleles()` function to be implemented in
+# 04_harmonize_sumstats.R. Skeleton — actual implementation in Phase 1.
 
 test_that("palindromic AT/CG without EAF is removed", {
   skip("implement after 04_harmonize_sumstats")

@@ -1,10 +1,10 @@
-"""Faz 4D: FinnGen R12 I9_CHD/I9_MI_STRICT/I9_IHD replication.
+"""Phase 4D: FinnGen R12 I9_CHD/I9_MI_STRICT/I9_IHD replication.
 
 Plan:
-  1. Manifestten endpoint'lere göre HTTPS download (~500 MB / endpoint).
+  1. HTTPS download by endpoint from the manifest (~500 MB / endpoint).
   2. DuckDB index (chr, pos_grch38, ea, oa).  FinnGen R12 = GRCh38.
-  3. 17 coloc-pass + 5 anchor için lead variant lookup.
-  4. Aynı yön + p<0.05 → Tier 1B onayı (D012).
+  3. Lead variant lookup for 17 coloc-pass + 5 anchor.
+  4. Same direction + p<0.05 → Tier 1B approval (D012).
 """
 from __future__ import annotations
 
@@ -36,20 +36,20 @@ ANCHOR_GENES = ["PCSK9", "LPA", "IL6R", "F2R", "ASGR1"]
 def download_endpoint(phenocode: str, manifest_df: pl.DataFrame) -> Path:
     row = manifest_df.filter(pl.col("phenocode") == phenocode)
     if len(row) == 0:
-        raise RuntimeError(f"{phenocode} manifestte yok")
+        raise RuntimeError(f"{phenocode} not in manifest")
     url = row[0, "path_https"]
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
     fname = DOWNLOAD_DIR / f"finngen_R12_{phenocode}.gz"
     if fname.exists() and fname.stat().st_size > 1_000_000:
         return fname
-    print(f"İndiriliyor: {url}", flush=True)
+    print(f"Downloading: {url}", flush=True)
     t0 = time.time()
     with requests.get(url, stream=True, timeout=300) as r:
         r.raise_for_status()
         with fname.open("wb") as fh:
             for chunk in r.iter_content(1 << 20):
                 fh.write(chunk)
-    print(f"  bitti {time.time() - t0:.0f}s, {fname.stat().st_size/1e6:.0f} MB")
+    print(f"  done {time.time() - t0:.0f}s, {fname.stat().st_size/1e6:.0f} MB")
     return fname
 
 
@@ -60,7 +60,7 @@ def build_index(phenocode: str, gz_path: Path) -> Path:
         return db_path
     print(f"DB index: {db_path}", flush=True)
     t0 = time.time()
-    # FinnGen R12 sumstats kolon yapısı: #chrom, pos, ref, alt, rsids, nearest_genes, pval, mlogp, beta, sebeta, af_alt, af_alt_cases, af_alt_controls
+    # FinnGen R12 sumstats column layout: #chrom, pos, ref, alt, rsids, nearest_genes, pval, mlogp, beta, sebeta, af_alt, af_alt_cases, af_alt_controls
     con = duckdb.connect(str(db_path))
     con.execute(f"""
         CREATE TABLE finngen AS
@@ -96,7 +96,7 @@ def lookup_variant(con, chrom: str, pos_grch38: int, ea: str, oa: str) -> dict |
         return None
     cols = [d[0] for d in con.description]
     rec = dict(zip(cols, row))
-    # FinnGen alt = effect; bizim ea ile eşle, gerekirse flip
+    # FinnGen alt = effect; match against our ea, flip if needed
     if rec["alt"] == ea.upper() and rec["ref"] == oa.upper():
         rec["sign"] = 1.0
     elif rec["alt"] == oa.upper() and rec["ref"] == ea.upper():
@@ -112,7 +112,7 @@ def main() -> int:
     ap.add_argument("--endpoints", nargs="+", default=ENDPOINTS)
     args = ap.parse_args()
 
-    # Manifest oku
+    # Read manifest
     mf = pl.read_csv(MANIFEST, separator="\t")
 
     # Coloc-pass + anchor genes
@@ -120,7 +120,7 @@ def main() -> int:
     fdr = pl.read_csv(GENE_FDR, separator="\t")
     coloc_pass = abf.filter(pl.col("decision").is_in(["strong","very_strong"]))["gene"].to_list()
     targets = sorted(set(coloc_pass) | set(ANCHOR_GENES))
-    print(f"Replication target sayısı: {len(targets)}")
+    print(f"Number of replication targets: {len(targets)}")
     print(f"  Coloc-pass: {len(coloc_pass)}")
     print(f"  Anchor: {ANCHOR_GENES}")
     print(f"  Total unique: {targets}\n")
@@ -149,7 +149,7 @@ def main() -> int:
             download_endpoint(ep, mf)
         gz_path = DOWNLOAD_DIR / f"finngen_R12_{ep}.gz"
         if not gz_path.exists():
-            print(f"⚠️  {ep} dosyası yok, atlandı")
+            print(f"⚠️  {ep} file missing, skipped")
             continue
         db_paths[ep] = build_index(ep, gz_path)
 
@@ -164,12 +164,12 @@ def main() -> int:
                              "lead_id": info["lead_id"]})
                 continue
             beta_finngen = r["beta"] * r["sign"]
-            # Direction match: beta_finngen yön same as MR exposure → outcome predicted yön mu?
+            # Direction match: is the beta_finngen direction the same as the MR exposure → outcome predicted direction?
             # MR direction: ↑exposure → CAD effect = sign(beta_pqtl × beta_aragam)
-            # FinnGen testi: aynı yön mü?
+            # FinnGen test: same direction?
             mr_dir = (info["beta_pqtl"] * info["beta_aragam"])
             same_dir = (beta_finngen / info["beta_pqtl"]) * mr_dir > 0  # crude check
-            # daha doğru: finngen beta_y'yi pqtl beta_x ile böl → MR predicted etki yönü
+            # more accurate: divide finngen beta_y by pqtl beta_x → MR predicted effect direction
             wald_finngen = beta_finngen / info["beta_pqtl"]
             wald_mr = info["beta_aragam"] / info["beta_pqtl"]
             same_dir = (wald_finngen * wald_mr) > 0
@@ -187,21 +187,21 @@ def main() -> int:
         con.close()
 
     if not rows:
-        print("⚠️ Hiç sonuç yok")
+        print("⚠️ No results")
         return 1
 
     df = pl.DataFrame(rows)
     OUT_TSV.parent.mkdir(parents=True, exist_ok=True)
     df.write_csv(OUT_TSV, separator="\t")
 
-    # MD özet
+    # MD summary
     md = [
-        "# Faz 4D — FinnGen R12 replication",
+        "# Phase 4D — FinnGen R12 replication",
         "",
         f"**Endpoints:** {', '.join(args.endpoints)}",
-        f"**Hedef sayısı:** {len(lead_info)}",
+        f"**Number of targets:** {len(lead_info)}",
         "",
-        "Aynı yön + p<0.05 → Tier 1B onayı (D012 kuralı).",
+        "Same direction + p<0.05 → Tier 1B approval (rule D012).",
         "",
     ]
     for ep in args.endpoints:
@@ -221,7 +221,7 @@ def main() -> int:
             )
         md.append("")
     OUT_MD.write_text("\n".join(md))
-    print(f"\nÖzet: {OUT_TSV}\n        {OUT_MD}")
+    print(f"\nSummary: {OUT_TSV}\n        {OUT_MD}")
     return 0
 
 

@@ -1,17 +1,17 @@
-"""Faz 4E: deCODE Ferkingstad 2021 cross-platform replication.
+"""Phase 4E: deCODE Ferkingstad 2021 cross-platform replication.
 
 deCODE folder API:
   GET /s3/folder?token=<UUID>      → JSON file list
-  GET /s3/download?token=<UUID>&filename=<KEY>  → file (tahmin)
+  GET /s3/download?token=<UUID>&filename=<KEY>  → file (inferred)
 
-Strateji:
-  1. Folder listing'i bir kerelik indir (cache).
-  2. Hedef gene listesi (Tier 1B candidates + anchors + clusters).
-  3. Her gen için filename'de geçen dosyaları bul (aptamer-spesifik).
-  4. Per-protein dosyayı indir (~950 MB) → unzip → lead variant lookup → temizle.
-  5. Aynı yön + p<0.05 → cross-platform replication PASS.
+Strategy:
+  1. Download the folder listing once (cache).
+  2. Target gene list (Tier 1B candidates + anchors + clusters).
+  3. For each gene, find the files whose filename contains it (aptamer-specific).
+  4. Download the per-protein file (~950 MB) → unzip → lead variant lookup → clean up.
+  5. Same direction + p<0.05 → cross-platform replication PASS.
 
-Disk: dosyalar download edilir, lookup yapılır, silinir. Peak ~1 GB.
+Disk: files are downloaded, looked up, then deleted. Peak ~1 GB.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ GENE_FDR = ROOT / "results/mr/phase2/cad_aragam2022_ukbppp_fdr_gene.tsv"
 OUT_TSV = ROOT / "results/replication/decode_replication.tsv"
 OUT_MD = ROOT / "results/replication/decode_replication.md"
 
-# 4E listesi
+# the candidate list
 TARGETS = [
     # 8 underexplored Tier 1B candidates
     "FES", "TGFB1", "FN1", "HYOU1", "TIMP2", "LMOD1", "COL6A3", "INHBC",
@@ -66,7 +66,7 @@ def get_folder_listing() -> list[dict]:
     data = r.json()
     DECODE_FOLDER_CACHE.parent.mkdir(parents=True, exist_ok=True)
     DECODE_FOLDER_CACHE.write_text(json.dumps(data, indent=2))
-    print(f"Folder listesi cache'lendi: {len(data['files'])} dosya")
+    print(f"Folder listing cached: {len(data['files'])} files")
     return data["files"]
 
 
@@ -89,7 +89,7 @@ def download_file(filename: str, out_path: Path) -> Path:
     if out_path.exists() and out_path.stat().st_size > 1_000_000:
         return out_path
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"  İndiriliyor: {filename}", flush=True)
+    print(f"  Downloading: {filename}", flush=True)
     t0 = time.time()
     with requests.get(DOWNLOAD_API,
                        params={"token": DECODE_TOKEN, "file": filename},
@@ -99,7 +99,7 @@ def download_file(filename: str, out_path: Path) -> Path:
             for chunk in r.iter_content(1 << 20):
                 fh.write(chunk)
     sz_mb = out_path.stat().st_size / 1e6
-    print(f"  bitti {time.time() - t0:.0f}s, {sz_mb:.0f} MB")
+    print(f"  done {time.time() - t0:.0f}s, {sz_mb:.0f} MB")
     return out_path
 
 
@@ -137,7 +137,7 @@ def main() -> int:
     args = ap.parse_args()
 
     files = get_folder_listing()
-    print(f"deCODE folder dosya sayısı: {len(files)}\n")
+    print(f"deCODE folder file count: {len(files)}\n")
 
     fdr = pl.read_csv(GENE_FDR, separator="\t")
     lead_info = {}
@@ -153,7 +153,7 @@ def main() -> int:
                 "beta_aragam_mr": float(r["beta_y"]),
                 "lead_id": r["lead_id"],
             }
-    print(f"Hedef sayısı (FDR'da bulunan): {len(lead_info)}")
+    print(f"Target count (found in FDR table): {len(lead_info)}")
 
     OUT_TSV.parent.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -161,10 +161,10 @@ def main() -> int:
         print(f"\n=== {gene} ===")
         matches = find_files_for_gene(files, gene)
         if not matches:
-            print(f"  deCODE'da {gene} aptameri yok")
+            print(f"  no {gene} aptamer in deCODE")
             rows.append({"gene": gene, "status": "NOT_ON_DECODE_PANEL"})
             continue
-        print(f"  {len(matches)} aptamer dosyası: {[m['key'] for m in matches]}")
+        print(f"  {len(matches)} aptamer file(s): {[m['key'] for m in matches]}")
 
         for m in matches:
             fname = m["key"]
@@ -172,7 +172,7 @@ def main() -> int:
             try:
                 download_file(fname, fpath)
                 # Header inspect on first download
-                # deCODE Ferkingstad 2021 build = GRCh38 (lead_pos_hg38 ile lookup)
+                # deCODE Ferkingstad 2021 build = GRCh38 (lookup via lead_pos_hg38)
                 row = lookup_in_decode_file(fpath, info["chr"], info["pos_grch38"],
                                              info["effect_allele"], info["other_allele"])
                 # If not found, try GRCh37 (some files use hg19)
@@ -185,7 +185,7 @@ def main() -> int:
                 if not row or "error" in row:
                     rows.append({"gene": gene, "aptamer": fname, "status": "VARIANT_NOT_FOUND",
                                   "header_error": row.get("error") if row else ""})
-                    print(f"  variant bulunamadı")
+                    print(f"  variant not found")
                 else:
                     # deCODE Beta direction depends on effectAllele vs otherAllele match
                     decode_ea = (row.get("effectAllele") or row.get("EA") or "").upper()
@@ -202,7 +202,7 @@ def main() -> int:
                                       "decode_ea": decode_ea, "ukbppp_ea": info["effect_allele"]})
                         continue
                     decode_beta_aligned = decode_beta * sign
-                    # cross-platform replication: aynı yön (UKB-PPP β_x ile aynı işaret)
+                    # cross-platform replication: same direction (same sign as UKB-PPP β_x)
                     same_dir = (decode_beta_aligned * info["beta_pqtl_ukbppp"]) > 0
                     rows.append({
                         "gene": gene, "aptamer": fname, "status": "OK",
@@ -224,13 +224,13 @@ def main() -> int:
     df = pl.DataFrame(rows)
     df.write_csv(OUT_TSV, separator="\t")
 
-    # MD özet
-    md = ["# Faz 4E — deCODE Ferkingstad 2021 cross-platform replication\n",
-          "**Cross-platform pass:** UKB-PPP Olink ile aynı yön + deCODE p<0.05.\n"]
+    # MD summary
+    md = ["# Phase 4E — deCODE Ferkingstad 2021 cross-platform replication\n",
+          "**Cross-platform pass:** same direction as UKB-PPP Olink + deCODE p<0.05.\n"]
     n_ok = sum(1 for r in rows if r.get("status") == "OK")
     n_pass = sum(1 for r in rows if r.get("cross_platform_pass") is True)
-    md.append(f"- Test edilen hedef sayısı: {len(lead_info)}")
-    md.append(f"- deCODE'da bulunan aptamer (OK lookup): {n_ok}")
+    md.append(f"- Targets tested: {len(lead_info)}")
+    md.append(f"- Aptamers found in deCODE (OK lookup): {n_ok}")
     md.append(f"- Cross-platform PASS (same_dir + p<0.05): {n_pass}")
     md.append("")
     md.append("| Gene | Aptamer | β UKB-PPP | β deCODE (aligned) | deCODE p | Same dir? | p<0.05? | PASS? |")
@@ -248,7 +248,7 @@ def main() -> int:
             f"{'**✅ PASS**' if r['cross_platform_pass'] else '—'} |"
         )
     OUT_MD.write_text("\n".join(md))
-    print(f"\nÖzet: {OUT_TSV}\n        {OUT_MD}")
+    print(f"\nSummary: {OUT_TSV}\n        {OUT_MD}")
     return 0
 
 

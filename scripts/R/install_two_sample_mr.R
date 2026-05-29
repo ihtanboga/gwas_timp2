@@ -14,7 +14,7 @@ if (!requireNamespace("ieugwasr", quietly = TRUE))
 if (!requireNamespace("TwoSampleMR", quietly = TRUE))
   remotes::install_github("MRCIEU/TwoSampleMR", upgrade = "never")
 
-cat("\n=== Kurulum sonrası ===\n")
+cat("\n=== Post-installation ===\n")
 for (p in c("TwoSampleMR", "ieugwasr", "data.table", "dplyr", "plyr")) {
   cat(sprintf("  %s: %s\n", p, requireNamespace(p, quietly = TRUE)))
 }

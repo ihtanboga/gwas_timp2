@@ -102,7 +102,7 @@ coloc:
   coloc_abf:
     p1: 1.0e-4
     p2: 1.0e-4
-    p12: 5.0e-6           # Faz 1 override (önceki 1.0e-5)
+    p12: 5.0e-6           # Phase 1 override (previously 1.0e-5)
     sensitivity_p12:
       - 1.0e-6
       - 5.0e-6
@@ -208,7 +208,7 @@ druggable_known_policy:
     therapeutic claim is not yet established/literature-validated.
     Direction interpretation requires extra caution and should not be
     treated as a clinical anchor for pipeline calibration.
-  # Phase 4 update: PDE5A için ek "directionally_ambiguous" flag
+  # Phase 4 update: additional "directionally_ambiguous" flag for PDE5A
   additional_flags_for_PDE5A:
     - directionally_ambiguous
     - requires_coloc_and_cross_platform_review
@@ -240,7 +240,7 @@ prioritization:
     - h4_h3_ratio_ge_5
     - non_ukb_replication_same_direction
   non_ukb_replication_outcomes:
-    - cad_finngen_r12   # cad_cardiogram_2015 Aragam'da var, bağımsız değil
+    - cad_finngen_r12   # cad_cardiogram_2015 is present in Aragam, not independent
   require_legacy:
     - mr_fdr_lt_0.05_or_replication_support
     - coloc_pph4_ge_0.80
@@ -263,11 +263,11 @@ scoring:
     cad_mr_q_lt_0.10_with_strong_coloc: 2
     cad_coloc_pph4_ge_0.90: 4
     cad_coloc_pph4_0.80_to_0.90: 3
-    replicated_finngen_r12_same_direction: 2     # bağımsız UKB-free; Nikpay 2015 Aragam içinde olduğu için bağımsız sayılmaz
+    replicated_finngen_r12_same_direction: 2     # independent UKB-free; Nikpay 2015 is within Aragam, so not counted as independent
     replicated_decode_pqtl_same_direction: 2
     eqtl_support_eqtlgen_or_gtex: 1
     secondary_cardio_pattern_coherent: 1
-    # Drug annotation (collaborator: Open Targets tractability + Pharos eklendi)
+    # Drug annotation (collaborator: Open Targets tractability + Pharos added)
     open_targets_tractable_any_modality: 1
     chembl_approved_drug_target: 2
     chembl_clinical_candidate: 1
@@ -275,7 +275,7 @@ scoring:
     pharos_tclin: 2
     pharos_tchem: 1
     pharos_tbio: 0
-    pharos_tdark: 0   # tractability_unknown olarak raporla; otomatik penalize etme
+    pharos_tdark: 0   # report as tractability_unknown; do not penalize automatically
   penalty:
     no_colocalization: -3
     h4_h3_ratio_lt_5: -2
@@ -283,7 +283,7 @@ scoring:
     likely_assay_artifact: -2
     strong_adverse_safety_phewas: -2
     steiger_reverse_no_coloc_no_replication: -3
-    ukb_cardiac_mri_only_evidence: 0   # tier skoruna katkı yok (sample overlap)
+    ukb_cardiac_mri_only_evidence: 0   # no contribution to tier score (sample overlap)
   tier_thresholds:
     tier_1_min_score: 8
     tier_2_min_score: 5

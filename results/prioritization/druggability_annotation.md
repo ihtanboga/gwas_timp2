@@ -1,4 +1,4 @@
-# Faz 4H — Druggability annotation (Supplementary Table)
+# Phase 4H — Druggability annotation (Supplementary Table)
 
 Sources: Open Targets Platform tractability + known drugs; ChEMBL approved drugs / mechanism action types; DGIdb curated interactions; Pharos target development level (TDL: Tclin > Tchem > Tbio > Tdark).
 
@@ -31,8 +31,8 @@ Annotated groups: calibration anchors (5), canonical non-novel (5), Tier 1B unde
 | cluster | **C1R** |  | 0 | CP-122991;HABITROL;DL-8280;ACIDE NALIDIX |  | 4 |  | Tclin |
 | cluster | **FURIN** | AB;PR;SM | 0 | CP-122991;HABITROL;DL-8280;ACIDE NALIDIX |  | 0 |  | Tchem |
 
-## Notlar
-- **Pharos TDL kategorileri:** Tclin = approved-drug target; Tchem = potent small-molecule binder; Tbio = biology-only; Tdark = relatively unstudied.
+## Notes
+- **Pharos TDL categories:** Tclin = approved-drug target; Tchem = potent small-molecule binder; Tbio = biology-only; Tdark = relatively unstudied.
 - **Open Targets tractability modalities:** small molecule, antibody, PROTAC, etc. — represented if `value=true` in the tractability assessment.
 - **PDE5A** (druggable_known_target, directionally_ambiguous) is not in this list because it was not selected for cross-platform annotation in v0.1; will be added if PDE5A is reassessed in v0.2.
 - This annotation supports the manuscript framework (drug-target adjudication) but is intentionally light: full prioritization scoring with Tier 1B / Tier 2 weighting is deferred to a follow-up paper.

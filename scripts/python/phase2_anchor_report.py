@@ -1,4 +1,4 @@
-"""Clinical anchor + druggable_known recovery raporu."""
+"""Clinical anchor + druggable_known recovery report."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -19,19 +19,19 @@ def main() -> int:
     druggable = params["druggable_known_policy"]["targets"]
 
     md = []
-    md.append("# Pre-specified anchor + druggable_known recovery raporu\n")
-    md.append("Faz 2A proteome-wide cis-pQTL → Aragam 2022 CAD MR sonrası.\n")
+    md.append("# Pre-specified anchor + druggable_known recovery report\n")
+    md.append("After the Phase 2A proteome-wide cis-pQTL → Aragam 2022 CAD MR.\n")
 
     md.append("## 1. Validated clinical anchors (pipeline calibration)\n")
-    md.append("Bu hedefler kalibrasyon ankrajıdır; **yeni keşif sayılmaz**.")
-    md.append("Aşağıdaki tabloda beklenen yön + büyüklüğün doğru recovery'si pipeline'ın face validity'sini destekler.\n")
-    md.append("| Gene | UniProt | Drug | OR (95% CI) | p | q | F | Yön gözlenen | Yön beklenen | Pass? |")
+    md.append("These targets are calibration anchors; **they are not counted as new discoveries**.")
+    md.append("In the table below, correct recovery of the expected direction + magnitude supports the face validity of the pipeline.\n")
+    md.append("| Gene | UniProt | Drug | OR (95% CI) | p | q | F | Observed direction | Expected direction | Pass? |")
     md.append("|------|---------|------|-------------|---|---|---|--------------|--------------|-------|")
     for gene, spec in anchors.items():
         r = df.filter(pl.col("gene") == gene)
         drug = ",".join(spec.get("drug_examples", [])) if isinstance(spec.get("drug_examples"), list) else "?"
         if len(r) == 0:
-            md.append(f"| {gene} | {spec.get('UniProt','?')} | {drug} | n/a (panelde yok veya OK değil) | — | — | — | — | {spec.get('expected_direction','?')[:40]} | ❌ |")
+            md.append(f"| {gene} | {spec.get('UniProt','?')} | {drug} | n/a (not in panel or not OK) | — | — | — | — | {spec.get('expected_direction','?')[:40]} | ❌ |")
             continue
         r = r.row(0, named=True)
         beta_x = float(r["beta_x"])
@@ -60,8 +60,8 @@ def main() -> int:
     md.append("")
 
     md.append("## 2. Druggable known targets (cautious interpretation)\n")
-    md.append("Approved drug var ama CAD-target claim'i henüz belirsiz. **Anchor sayılmazlar.**\n")
-    md.append("| Gene | UniProt | Drug | OR (95% CI) | p | q | F | Pipeline yönü | Yorum |")
+    md.append("An approved drug exists but the CAD-target claim is still uncertain. **They are not counted as anchors.**\n")
+    md.append("| Gene | UniProt | Drug | OR (95% CI) | p | q | F | Pipeline direction | Comment |")
     md.append("|------|---------|------|-------------|---|---|---|---------------|-------|")
     for gene, spec in druggable.items():
         r = df.filter(pl.col("gene") == gene)
@@ -76,16 +76,16 @@ def main() -> int:
             f"| {gene} | {r['uniprot']} | {drug} | "
             f"{r['OR']:.3f} ({r['OR_lci']:.3f}–{r['OR_uci']:.3f}) | "
             f"{r['wald_p']:.2e} | {r['q_bh_gene']:.2e} | {r['F_stat']:.0f} | "
-            f"{observed_dir} | druggable_known; CAD claim belirsiz; literatür eşleşmesi gerekir |"
+            f"{observed_dir} | druggable_known; CAD claim uncertain; literature matching required |"
         )
     md.append("")
-    md.append("## 3. Methods text (önerilen)\n")
+    md.append("## 3. Methods text (suggested)\n")
     md.append('> "We pre-specified five clinical-anchor positive controls (PCSK9, LPA, IL6R, F2R/PAR1, ASGR1) selected for either approved/advanced cardiovascular pharmacology (PCSK9 mAbs/inclisiran, Lp(a) ASO, tocilizumab, vorapaxar, ASGR1-LoF clinical candidates) or robust prior MR/observational evidence. Recovery of expected directionality and effect magnitudes for these anchors served as face-validity calibration of variant harmonization, exposure scaling, allele orientation, and outcome extraction. Anchor targets were not counted as novel discoveries.')
     md.append('PDE5A was flagged as *druggable known* (sildenafil/tadalafil approved for non-cardiovascular indications). The MR direction was inverse to a naive PDE5-inhibition interpretation, and CAD-target validation in the literature is not established; this signal is reported with cautious interpretation rather than as a calibration anchor."')
 
     OUT_MD.write_text("\n".join(md))
     print("\n".join(md[:80]))
-    print(f"\nYazıldı: {OUT_MD}")
+    print(f"\nWritten: {OUT_MD}")
     return 0
 
 

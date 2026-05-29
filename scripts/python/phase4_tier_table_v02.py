@@ -1,12 +1,12 @@
-"""Faz 4F+: Tier Table DRAFT v0.2 — coloc.susie + deCODE entegre.
+"""Phase 4F+: Tier Table DRAFT v0.2 — coloc.susie + deCODE integrated.
 
-v0.1 LOCKED'a şu kanıt katmanlarını ekler:
+Adds the following evidence layers to v0.1 LOCKED:
   - coloc.susie: very_strong (PP.H4>=0.90), strong, FAIL (LD mismatch — supportive only),
     no_coloc_susie
   - deCODE: PASS (same_dir + p<0.05), NO_PANEL, ALLELE_MISMATCH
 
-D6 LD QC kuralı: SuSiE FAIL → supportive only, no Tier 1 upgrade
-D5: deCODE PASS Tier 1B promotion için preferred (zorunlu değil)
+D6 LD QC rule: SuSiE FAIL → supportive only, no Tier 1 upgrade
+D5: deCODE PASS preferred for Tier 1B promotion (not mandatory)
 """
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def main() -> int:
                 susie_attempted.add(r["gene"])
     susie_pivot = pl.DataFrame(susie_pivot_rows)
 
-    # deCODE pivot — gene başına PASS varsa PASS de, yoksa best status
+    # deCODE pivot — per gene, report PASS if any PASS, otherwise the best status
     decode_pivot_rows = []
     for gene_name in set(decode["gene"].to_list()):
         sub = decode.filter(pl.col("gene") == gene_name)
@@ -157,21 +157,21 @@ def main() -> int:
 
     # Markdown
     md = []
-    md.append("# Tier Table — DRAFT v0.2 — coloc.susie + deCODE eklendi (LOCKED, NOT FINAL)\n")
-    md.append("> **Rapor durumu:** DRAFT v0.2. coloc.susie ve deCODE replication tamamlandı, sonuçlar entegre edildi.")
-    md.append("> **Bekleyen v0.3:** GTEx liver/artery tissue eQTL (opsiyonel) + literatür çakışma kontrolü + final collaborator approval.\n")
-    md.append("**Yeni bulgular (v0.1'den v0.2'ye):**")
-    md.append("- **APOE coloc.susie multi-causal recovery PASS** (PP.H4=1.000) — coloc.abf no_coloc dı; D006 doğrulandı.")
+    md.append("# Tier Table — DRAFT v0.2 — coloc.susie + deCODE added (LOCKED, NOT FINAL)\n")
+    md.append("> **Report status:** DRAFT v0.2. coloc.susie and deCODE replication complete, results integrated.")
+    md.append("> **Pending v0.3:** GTEx liver/artery tissue eQTL (optional) + literature overlap check + final collaborator approval.\n")
+    md.append("**New findings (from v0.1 to v0.2):**")
+    md.append("- **APOE coloc.susie multi-causal recovery PASS** (PP.H4=1.000) — was coloc.abf no_coloc; D006 confirmed.")
     md.append("- **C1S/C1R/FES/GALNT2/HYOU1/TGFB1/TIMP2/VAMP5/VAMP8/PDLIM7/FURIN** coloc.susie very_strong (multi-causal recovery).")
-    md.append("- **PCSK9 ve LPA coloc.susie no_coloc (PP.H4=0)** — 1000G EUR LD reference fragmentation; D6 LD QC kuralı: 'fallback LD severe mismatch → supportive only'. PCSK9 ve LPA için coloc.abf zaten very_strong; SuSiE sonucu LD QC fail olarak yorumlanır.")
-    md.append("- **8 hedef coloc.susie FAIL ('prior variance unreasonably large')**: CELSR2, COL6A3, FGF5, FN1, INHBC, LMOD1, SORT1, ANGPTL4. Bu LD mismatch göstergesidir; coloc.abf sonuçları primary kanıt olarak kalır, SuSiE supportive only.")
+    md.append("- **PCSK9 and LPA coloc.susie no_coloc (PP.H4=0)** — 1000G EUR LD reference fragmentation; D6 LD QC rule: 'fallback LD severe mismatch → supportive only'. For PCSK9 and LPA coloc.abf is already very_strong; the SuSiE result is interpreted as LD QC fail.")
+    md.append("- **8 targets coloc.susie FAIL ('prior variance unreasonably large')**: CELSR2, COL6A3, FGF5, FN1, INHBC, LMOD1, SORT1, ANGPTL4. This indicates LD mismatch; coloc.abf results remain primary evidence, SuSiE supportive only.")
     md.append("- **deCODE replication:** 21 testable / 15 cross-platform PASS (FN1 3 aptamer concordant; TIMP2, LMOD1, INHBC PASS; APOE PASS; ASGR1 PASS; ANGPTL4 PASS; PDLIM7 PASS; PDZK1 PASS; C1S, C1R, IL6R PASS).")
-    md.append("- **deCODE NOT_ON_PANEL:** LPA, CELSR2, F2R, FES, HYOU1, VAMP5 — SomaScan kapsamında değil.")
-    md.append("- **deCODE OK_no_pass:** TGFB1 (β=-0.013 p=0.20 same_dir false), FGF5 (p=0.83 zayıf), PECAM1 (p=0.78 zayıf), VAMP8 (p=0.06), FURIN (p=0.80 zayıf), SORT1 (same_dir false).")
-    md.append("- **deCODE ALLELE_MISMATCH:** COL6A3, PDZK1 — lead variant allele eşleşme hatası, manuel fix gerekir.\n")
+    md.append("- **deCODE NOT_ON_PANEL:** LPA, CELSR2, F2R, FES, HYOU1, VAMP5 — not within SomaScan coverage.")
+    md.append("- **deCODE OK_no_pass:** TGFB1 (β=-0.013 p=0.20 same_dir false), FGF5 (p=0.83 weak), PECAM1 (p=0.78 weak), VAMP8 (p=0.06), FURIN (p=0.80 weak), SORT1 (same_dir false).")
+    md.append("- **deCODE ALLELE_MISMATCH:** COL6A3, PDZK1 — lead variant allele matching error, manual fix required.\n")
 
     counts = df.group_by("tier").len().sort("len", descending=True)
-    md.append("## Tier sayıları")
+    md.append("## Tier counts")
     md.append("| Tier | n |\n|------|---|")
     for r in counts.iter_rows(named=True):
         md.append(f"| {r['tier']} | {r['len']} |")
@@ -180,8 +180,8 @@ def main() -> int:
     for tier_label, header in [
         ("Tier_1A_calibration_anchor", "## Tier 1A — Calibration anchors"),
         ("Tier_1A_canonical_non_novel", "## Tier 1A — Canonical non-novel loci"),
-        ("Tier_1B_candidate_underexplored", "## Tier 1B — Candidate underexplored targets (deCODE replication entegre)"),
-        ("Tier_1B_borderline_F", "## Tier 1B-borderline (F<100, ekstra evidence pass)"),
+        ("Tier_1B_candidate_underexplored", "## Tier 1B — Candidate underexplored targets (deCODE replication integrated)"),
+        ("Tier_1B_borderline_F", "## Tier 1B-borderline (F<100, extra evidence pass)"),
         ("Tier_2_unresolved_locus_complement", "## Tier 2 — Unresolved locus (12 C1S/C1R complement)"),
         ("Tier_3_strong_MR_no_coloc_15q26_cluster", "## Tier 3 — Strong MR / no coloc (15q26 FES/FURIN cluster)"),
     ]:
@@ -207,20 +207,20 @@ def main() -> int:
                 f"{r['q_bh_gene']:.2e} | {r['F_stat']:.0f} | {pph4} | {susie} | {decode_s} | {fg_p} |"
             )
     md.append("")
-    md.append("## Notlar (v0.2)\n")
-    md.append("**SuSiE LD QC pas oranı:** 16 OK / 8 FAIL ('prior variance unreasonably large' = LD mismatch göstergesi). 1000G EUR LD reference UKB-PPP+Aragam summary statistics ile büyük loci'de fragmentation; bu D6 'fallback LD supportive only' kuralı devreye girer.")
-    md.append("\n**deCODE PASS oranı:** 15/21 testable. SomaScan panelinde olmayan 6 hedef (LPA, CELSR2, F2R, FES, HYOU1, VAMP5) için cross-platform replication mümkün değil — *not testable on this platform* olarak raporlanır.")
-    md.append("\n**Yeni Tier 1B candidate güç değerlendirmesi (deCODE + SuSiE entegre):**")
+    md.append("## Notes (v0.2)\n")
+    md.append("**SuSiE LD QC pass rate:** 16 OK / 8 FAIL ('prior variance unreasonably large' = LD mismatch indicator). With the 1000G EUR LD reference and UKB-PPP+Aragam summary statistics there is fragmentation at large loci; this triggers the D6 'fallback LD supportive only' rule.")
+    md.append("\n**deCODE PASS rate:** 15/21 testable. Cross-platform replication is not possible for the 6 targets not on the SomaScan panel (LPA, CELSR2, F2R, FES, HYOU1, VAMP5) — reported as *not testable on this platform*.")
+    md.append("\n**New Tier 1B candidate strength assessment (deCODE + SuSiE integrated):**")
     md.append("- **Multi-platform-validated** (coloc.abf + FinnGen + SuSiE + deCODE): TIMP2, INHBC")
-    md.append("- **Triple-validated, deCODE not testable**: FES, HYOU1 (SomaScan'da yok)")
+    md.append("- **Triple-validated, deCODE not testable**: FES, HYOU1 (not on SomaScan)")
     md.append("- **MR-coloc.abf + FinnGen + deCODE PASS, SuSiE FAIL/LD mismatch**: FN1, LMOD1")
-    md.append("- **MR + coloc.abf + FinnGen, SuSiE FAIL, deCODE allele_mismatch**: COL6A3 (manuel fix gerekir)")
-    md.append("- **MR + coloc.abf + FinnGen + SuSiE, deCODE same_dir true ama p>0.05**: TGFB1 — daha temkinli yorum")
+    md.append("- **MR + coloc.abf + FinnGen, SuSiE FAIL, deCODE allele_mismatch**: COL6A3 (manual fix required)")
+    md.append("- **MR + coloc.abf + FinnGen + SuSiE, deCODE same_dir true but p>0.05**: TGFB1 — more cautious interpretation")
 
     OUT_MD.write_text("\n".join(md))
-    print(f"Yazıldı:\n  {OUT_TSV}\n  {OUT_MD}")
+    print(f"Written:\n  {OUT_TSV}\n  {OUT_MD}")
     print()
-    print("=== Tier sayıları ===")
+    print("=== Tier counts ===")
     print(counts)
     return 0
 

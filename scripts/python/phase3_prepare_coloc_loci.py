@@ -1,15 +1,15 @@
-"""Faz 3: q<0.10 frozen shortlist için coloc input hazırlığı.
+"""Phase 3: prepare coloc inputs for the q<0.10 frozen shortlist.
 
-Her hedef için:
-  1. Lead cis-pQTL pozisyonu (GRCh37 ve GRCh38).
-  2. ±1 Mb pencere.
-  3. UKB-PPP cis chromosome dosyasını range-fetch et (full chr içinden region filtre).
-  4. Aragam DuckDB'den aynı GRCh37 region'ın tüm SNP'lerini al.
-  5. SNP eşleşmesini liftover ile yap.
-  6. Coloc input parquet yaz: SNP, chr, pos_grch37, ea, oa, MAF, N, beta, varbeta, type, s.
-  7. coloc.abf için iki dataset birleşik dosyaya gider.
+For each target:
+  1. Lead cis-pQTL position (GRCh37 and GRCh38).
+  2. ±1 Mb window.
+  3. Range-fetch the UKB-PPP cis chromosome file (filter the region from the full chr).
+  4. Pull all SNPs of the same GRCh37 region from the Aragam DuckDB.
+  5. Match SNPs via liftover.
+  6. Write coloc input parquet: SNP, chr, pos_grch37, ea, oa, MAF, N, beta, varbeta, type, s.
+  7. For coloc.abf the two datasets go into one combined file.
 
-Çıktı: data/loci/<gene>__cad.parquet (tek dosya, iki dataset_id ile)
+Output: data/loci/<gene>__cad.parquet (single file, with two dataset_id values)
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ LOG_FILE = ROOT / "logs/phase3_coloc_inputs.log"
 PROTEIN_MAP = ROOT / "data/raw/ukbppp/metadata/olink_protein_map_3k_v1.tsv"
 
 LOCUS_WINDOW = 1_000_000  # ±1 Mb (analysis_params coloc.locus_window_kb=1000)
-INFO_MIN = 0.5            # coloc için relax (region'daki tüm SNP'ler)
+INFO_MIN = 0.5            # relaxed for coloc (all SNPs in the region)
 
 _tls = threading.local()
 _lock = threading.Lock()
@@ -148,7 +148,7 @@ def process_target(token: str, db_path: Path, target_row: dict, panel_lookup: di
             out["status"] = "NO_SYN_ID"
             out["_elapsed_s"] = time.time() - t0; return out
 
-        # 1) UKB-PPP cis chromosome içinden bütün chr'yi indir (±1 Mb pencere için tam chr alanı küçük protein için 16-40 MB)
+        # 1) Download the whole chr from the UKB-PPP cis chromosome (the full chr region for the ±1 Mb window is 16-40 MB for a small protein)
         url = get_presigned_url(syn, syn_id)
         member = find_member(sess, url, f"discovery_chr{chrom}_{gene}")
         if member is None:
@@ -169,7 +169,7 @@ def process_target(token: str, db_path: Path, target_row: dict, panel_lookup: di
             pl.col("A1FREQ").cast(pl.Float64, strict=False),
             pl.col("N").cast(pl.Int64, strict=False),
         )
-        # ±1 Mb GRCh38 pencere (UKB-PPP build = GRCh38)
+        # ±1 Mb GRCh38 window (UKB-PPP build = GRCh38)
         pqtl = df.filter(
             (pl.col("CHROM") == chrom)
             & (pl.col("GENPOS") >= lead_pos_38 - LOCUS_WINDOW)
@@ -182,8 +182,8 @@ def process_target(token: str, db_path: Path, target_row: dict, panel_lookup: di
             "ALLELE0":"oa_pqtl","ALLELE1":"ea_pqtl","A1FREQ":"eaf_pqtl",
             "BETA":"beta_pqtl","SE":"se_pqtl","LOG10P":"log10p_pqtl","N":"n_pqtl","INFO":"info_pqtl"
         })
-        # SNP'lerin GRCh37 pozisyonu (Aragam ile match için)
-        # ID format "1:55505647:G:T:imp:v1" — content GRCh37, GENPOS GRCh38. ID'den GRCh37 pos al.
+        # GRCh37 position of the SNPs (for matching with Aragam)
+        # ID format "1:55505647:G:T:imp:v1" — content GRCh37, GENPOS GRCh38. Take GRCh37 pos from the ID.
         pqtl = pqtl.with_columns(
             pl.col("snp_pqtl").str.split(":").list.get(1).cast(pl.Int64).alias("pos_grch37"),
         )
@@ -198,21 +198,21 @@ def process_target(token: str, db_path: Path, target_row: dict, panel_lookup: di
         })
         out["n_aragam_snps"] = len(ar)
 
-        # 3) Birleştir: chr+pos_grch37+ea/oa eşleşmesi
+        # 3) Merge: chr+pos_grch37+ea/oa match
         # Aragam alleles already UPPERCASE in DB; pqtl ea/oa from ALLELE1/ALLELE0 also UPPER.
-        # İki yönlü join: same orientation OR swapped orientation
+        # Two-way join: same orientation OR swapped orientation
         same = pqtl.join(ar, left_on=["pos_grch37","ea_pqtl","oa_pqtl"],
                               right_on=["pos_grch37","ea_aragam","oa_aragam"],
                               how="inner").with_columns(pl.lit(1.0).alias("flip"))
         swap = pqtl.join(ar, left_on=["pos_grch37","ea_pqtl","oa_pqtl"],
                               right_on=["pos_grch37","oa_aragam","ea_aragam"],
                               how="inner").with_columns(pl.lit(-1.0).alias("flip"))
-        # swap'ta beta_aragam'ı çevir
+        # in swap, flip beta_aragam
         swap = swap.with_columns((pl.col("beta_aragam") * pl.col("flip")).alias("beta_aragam"),
                                   (1.0 - pl.col("eaf_aragam")).alias("eaf_aragam"))
-        # Aragam allele'leri pQTL ile aynı yöne getir (same orientation rapor için)
+        # Bring Aragam alleles to the same orientation as pQTL (for same-orientation reporting)
         merged = pl.concat([same, swap], how="diagonal_relaxed")
-        # Aynı pos_grch37 için duplicate olabilir (pQTL multiallelic) — keep first
+        # There may be duplicates for the same pos_grch37 (pQTL multiallelic) — keep first
         merged = merged.unique(subset=["pos_grch37","ea_pqtl","oa_pqtl"], keep="first")
         out["n_intersect"] = len(merged)
 
@@ -220,7 +220,7 @@ def process_target(token: str, db_path: Path, target_row: dict, panel_lookup: di
             out["status"] = f"FEW_INTERSECT_n={len(merged)}"
             out["_elapsed_s"] = time.time() - t0; return out
 
-        # 4) Coloc input parquet yaz
+        # 4) Write coloc input parquet
         # MAF: pQTL eaf; varbeta = se^2; type:
         #   pqtl: quant
         #   aragam: cc, s = ncase / ntotal
@@ -280,7 +280,7 @@ def main() -> int:
         sl = sl.filter(pl.col("gene").is_in(args.genes))
     if args.limit:
         sl = sl.head(args.limit)
-    print(f"Shortlist hedef sayısı: {len(sl)}")
+    print(f"Shortlist target count: {len(sl)}")
     print(f"Workers: {args.workers}\n", flush=True)
 
     cols = ["gene","status","n_pqtl_snps","n_aragam_snps","n_intersect","out_path","_elapsed_s"]
@@ -305,7 +305,7 @@ def main() -> int:
                     f"intersect={r.get('n_intersect','?')} ({r.get('_elapsed_s',0):.0f}s) ETA={eta:.0f}min")
             print(line, flush=True)
 
-    print(f"\nBitti. Toplam {time.time()-t_start:.0f}s.")
+    print(f"\nDone. Total {time.time()-t_start:.0f}s.")
     print(f"Loci dir: {OUT_DIR}")
     print(f"Log: {LOG_FILE}")
     return 0

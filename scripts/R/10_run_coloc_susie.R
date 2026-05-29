@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 10_run_coloc_susie.R
-# coloc.susie multi-causal variant senaryolarında.
-# LD matrix (1000G EUR) gerekir; LD mismatch flag.
+# coloc.susie for multi-causal variant scenarios.
+# Requires an LD matrix (1000G EUR); LD mismatch flag.
 # max_causal_variants = 10.
 
 suppressPackageStartupMessages({

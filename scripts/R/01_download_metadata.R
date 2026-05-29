@@ -1,11 +1,11 @@
 #!/usr/bin/env Rscript
 # 01_download_metadata.R
-# Her veri kaynağı için landing-page erişim kontrolü, header dump (mümkünse)
-# ve `data/metadata/access_log.md` güncelleme.
+# For each data source, checks landing-page accessibility, dumps headers (when possible),
+# and updates `data/metadata/access_log.md`.
 #
-# NOT: Bu script bulk dosya İNDİRMEZ. Sadece linklerin canlı olduğunu
-# doğrular ve metadata yazar. Dosya indirme `scripts/python/download_utils.py`
-# ile gen/protein bazında yapılır.
+# NOTE: This script does NOT download bulk files. It only verifies that the links
+# are live and writes metadata. File downloads are performed per gene/protein via
+# `scripts/python/download_utils.py`.
 
 suppressPackageStartupMessages({
   library(yaml)
@@ -34,9 +34,9 @@ check_url <- function(url) {
 }
 
 lines <- c(
-  glue("# Veri kaynağı erişim logu — {Sys.Date()}"),
+  glue("# Data source access log — {Sys.Date()}"),
   "",
-  "| kategori | dataset_id | url | status |",
+  "| category | dataset_id | url | status |",
   "|----------|------------|-----|--------|"
 )
 
@@ -65,4 +65,4 @@ lines <- c(lines, walk_node(registry$risk_factor_and_safety_outcomes, "risk_fact
 lines <- c(lines, walk_node(registry$drug_annotation, "drug_annotation"))
 
 writeLines(lines, log_file)
-message("Yazıldı: ", log_file)
+message("Written: ", log_file)

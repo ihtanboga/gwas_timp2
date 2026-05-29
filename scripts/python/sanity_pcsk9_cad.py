@@ -1,15 +1,15 @@
 """Sanity-check single-locus MR: PCSK9 cis-pQTL → Aragam 2022 CAD.
 
-Beklenen yön: genetically higher plasma PCSK9 → higher CAD risk
-(bilinen: PCSK9 inhibition cardiovascular event'i azaltır).
+Expected direction: genetically higher plasma PCSK9 → higher CAD risk
+(known: PCSK9 inhibition reduces cardiovascular events).
 
-Adımlar:
-1. PCSK9 chr1 sumstats oku (GRCh38).
-2. Gene body ±500 kb cis pencere filtrele.
-3. p < 5e-8 SNP'leri çek, en güçlüyü "lead cis-pQTL" olarak seç.
+Steps:
+1. Read PCSK9 chr1 sumstats (GRCh38).
+2. Filter to the gene body ±500 kb cis window.
+3. Pull p < 5e-8 SNPs, select the strongest as the "lead cis-pQTL".
 4. Liftover GRCh38 → GRCh37.
-5. Aragam'da chr:bp_A1_A2 ile lookup (her iki yönde dene; flip varsa beta'yı çevir).
-6. Wald ratio: beta_CAD / beta_pQTL, SE ratio formula ile, sonra OR + 95% CI.
+5. Look up in Aragam by chr:bp_A1_A2 (try both orientations; flip beta if swapped).
+6. Wald ratio: beta_CAD / beta_pQTL, with the SE ratio formula, then OR + 95% CI.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from pathlib import Path
 import polars as pl
 from pyliftover import LiftOver
 
-# Sabitler
+# Constants
 ROOT = Path("/Users/apple/Desktop/gwas")
 PCSK9_FILE = (
     ROOT
@@ -31,7 +31,7 @@ PCSK9_FILE = (
 ARAGAM_ZIP = ROOT / "data/raw/Aragam_2022_CARDIoGRAM_CAD_GWAS.zip"
 ARAGAM_INNER = "CAD_GWAS_primary_discovery_meta.tsv"
 
-# PCSK9 GRCh38 koordinatları (UKB-PPP protein map'ten)
+# PCSK9 GRCh38 coordinates (from the UKB-PPP protein map)
 PCSK9_CHR = "1"
 PCSK9_START_38 = 55_039_447
 PCSK9_END_38 = 55_064_852
@@ -39,9 +39,9 @@ CIS_WINDOW = 500_000
 
 
 def load_pcsk9_cis() -> pl.DataFrame:
-    print(f"PCSK9 sumstats okunuyor: {PCSK9_FILE.name}", flush=True)
+    print(f"Reading PCSK9 sumstats: {PCSK9_FILE.name}", flush=True)
     df = pl.read_csv(PCSK9_FILE, separator=" ", schema_overrides={"CHROM": pl.Utf8})
-    print(f"  toplam SNP: {len(df):,}")
+    print(f"  total SNPs: {len(df):,}")
     df = df.with_columns(
         pl.col("LOG10P").cast(pl.Float64, strict=False).alias("LOG10P"),
         pl.col("GENPOS").cast(pl.Int64, strict=False),
@@ -53,7 +53,7 @@ def load_pcsk9_cis() -> pl.DataFrame:
         & (pl.col("LOG10P").is_not_null())
         & (pl.col("INFO") >= 0.8)
     )
-    print(f"  cis pencere ±500 kb GRCh38: {len(cis):,}")
+    print(f"  cis window ±500 kb GRCh38: {len(cis):,}")
     sig = cis.filter(pl.col("LOG10P") >= -math.log10(5e-8))
     print(f"  p<5e-8 (LOG10P>=7.30): {len(sig):,}")
     return sig.sort("LOG10P", descending=True)
@@ -74,7 +74,7 @@ def lookup_aragam(chrom: str, pos: int, ea: str, oa: str) -> pl.DataFrame | None
         f"{chrom}:{pos}_{ea.upper()}_{oa.upper()}",
         f"{chrom}:{pos}_{oa.upper()}_{ea.upper()}",
     ]
-    print(f"  Aragam'da arıyorum: {keys}", flush=True)
+    print(f"  Searching in Aragam: {keys}", flush=True)
     # Stream the zip; pull only matching lines
     import zipfile
 
@@ -96,7 +96,7 @@ def lookup_aragam(chrom: str, pos: int, ea: str, oa: str) -> pl.DataFrame | None
 def main() -> int:
     cis = load_pcsk9_cis()
     if len(cis) == 0:
-        print("HATA: cis bölgede genome-wide significant SNP bulunamadı.")
+        print("ERROR: no genome-wide significant SNP found in the cis region.")
         return 1
     lead = cis.row(0, named=True)
     print()
@@ -107,7 +107,7 @@ def main() -> int:
     lo = LiftOver("hg38", "hg19")
     lifted = liftover_38_to_37(str(lead["CHROM"]), int(lead["GENPOS"]), lo)
     if lifted is None:
-        print("HATA: liftover başarısız.")
+        print("ERROR: liftover failed.")
         return 1
     chr37, pos37 = lifted
     print(f"\n=== Liftover GRCh37 ===  chr{chr37}:{pos37}")
@@ -117,11 +117,11 @@ def main() -> int:
     oa_38 = str(lead["ALLELE0"])
     aragam = lookup_aragam(chr37, pos37, ea_38, oa_38)
     if aragam is None or len(aragam) == 0:
-        print("HATA: Aragam'da bu varyant bulunamadı.")
+        print("ERROR: this variant was not found in Aragam.")
         return 1
 
     a = aragam.row(0, named=True)
-    print("\n=== Aragam Eşleşme ===")
+    print("\n=== Aragam match ===")
     for k in ("MarkerName", "CHR", "BP", "Allele1", "Allele2", "Freq1", "Effect", "StdErr", "P-value", "Cases", "N"):
         print(f"  {k}: {a[k]}")
 
@@ -135,9 +135,9 @@ def main() -> int:
     elif ar_ea == oa_38 and ar_oa == ea_38:
         sign = -1.0
         flip = True
-        print("  alleles SWAPPED in Aragam: beta'yı çeviriyorum")
+        print("  alleles SWAPPED in Aragam: flipping beta")
     else:
-        print(f"  HATA: alleles uyumsuz UKB-PPP=({ea_38},{oa_38}) Aragam=({ar_ea},{ar_oa})")
+        print(f"  ERROR: alleles mismatch UKB-PPP=({ea_38},{oa_38}) Aragam=({ar_ea},{ar_oa})")
         return 1
 
     beta_x = float(lead["BETA"])
@@ -172,12 +172,12 @@ def main() -> int:
     print(f"  OR per 1 SD: {or_:.3f}  (95% CI {or_lo:.3f} – {or_hi:.3f})")
     print()
     direction = "↑ PCSK9 → ↑ CAD" if wald_beta > 0 else "↑ PCSK9 → ↓ CAD"
-    print(f"  Yön: {direction}")
-    print("  Beklenti: ↑ PCSK9 → ↑ CAD (PCSK9 inhibitorleri CV event azaltır)")
+    print(f"  Direction: {direction}")
+    print("  Expected: ↑ PCSK9 → ↑ CAD (PCSK9 inhibitors reduce CV events)")
     if wald_beta > 0 and p_wald < 0.05:
-        print("  ✅ SANITY CHECK GEÇTİ")
+        print("  ✅ SANITY CHECK PASSED")
     else:
-        print("  ⚠️  Beklenmedik yön/anlamsızlık — review et")
+        print("  ⚠️  Unexpected direction / non-significance — to be reviewed")
     return 0
 
 

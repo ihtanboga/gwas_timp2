@@ -1,9 +1,9 @@
-# Faz 4D — FinnGen R12 replication
+# Phase 4D — FinnGen R12 replication
 
 **Endpoints:** I9_CHD, I9_MI_STRICT, I9_IHD
-**Hedef sayısı:** 21
+**Number of targets:** 21
 
-Aynı yön + p<0.05 → Tier 1B onayı (D012 kuralı).
+Same direction + p<0.05 → Tier 1B approval (rule D012).
 
 ## I9_CHD (n_lookup=20, Tier 1B pass=18)
 

@@ -1,5 +1,5 @@
-# Faz 4 (replication + coloc.susie + tier finalization) için uzman danışman karar setı.
-# Kaynak: 2026-05-09 collaborator response (post-coloc.abf).
+# Collaborator decision set for Phase 4 (replication + coloc.susie + tier finalization).
+# Source: 2026-05-09 collaborator response (post-coloc.abf).
 
 ld_for_coloc_susie:
   primary_if_available: UKB_EUR
@@ -15,8 +15,8 @@ ld_for_coloc_susie:
 
 multi_causal_anchor_policy:
   reason: |
-    coloc.abf single-causal varsayımı LPA, APOE, ANGPTL4 gibi multi-causal
-    locus'larda PP.H3 dominant sonuç verir; bu hedef yanlış DEMEK DEĞİLDİR.
+    The coloc.abf single-causal assumption yields a PP.H3-dominant result at
+    multi-causal loci such as LPA, APOE, ANGPTL4; this does NOT MEAN the target is wrong.
   LPA:
     keep_as: clinical_anchor_or_canonical_biology
     coloc_abf_failure_reason: multi_causal_locus_suspected
@@ -65,10 +65,10 @@ PDE5A_policy:
     - lead_variant_is_protein_altering_or_probe_sensitive
     - direction_inconsistent_with_eQTL_or_known_biology
   rationale: |
-    "↑plasma PDE5A → ↓CAD" sonucu PDE5 inhibition biyolojisiyle doğrudan aynı şey
-    değil; LDLR/IL6R tipi "ölçülen plasma abundance ≠ fonksiyonel target activity"
-    problemi olabilir. Coloc + deCODE + eQTL/literatür değerlendirilmeden artifact
-    demek erken.
+    The "↑plasma PDE5A → ↓CAD" result is not directly the same as PDE5 inhibition
+    biology; it may reflect an LDLR/IL6R-type "measured plasma abundance ≠ functional
+    target activity" problem. It is premature to call it an artifact before evaluating
+    coloc + deCODE + eQTL/literature.
 
 phase4_execution_order:
   - A_retry_missing_targets
@@ -79,21 +79,21 @@ phase4_execution_order:
   - F_final_tier_table
 
 tier_definitions:
-  # NOT: Bu yapı collaborator 2026-05-09 v0.1 düzeltmesini yansıtır.
-  # "novel" ifadesi YASAKtır — bunun yerine "candidate".
-  # Final değil DRAFT v0.1; coloc.susie + deCODE bittikten sonra finalize.
+  # NOTE: This structure reflects the collaborator's 2026-05-09 v0.1 revision.
+  # The term "novel" is FORBIDDEN — use "candidate" instead.
+  # Not final but DRAFT v0.1; finalize after coloc.susie + deCODE are complete.
   Tier_1A_calibration_anchors:
-    label: "Calibration anchors (positive controls; novel SAYILMAZ)"
+    label: "Calibration anchors (positive controls; NOT counted as novel)"
     members: [PCSK9, LPA, IL6R, F2R, ASGR1]
-    interpretation: "Pipeline kalibrasyonu; pre-specified positive controls."
+    interpretation: "Pipeline calibration; pre-specified positive controls."
     do_not_count_in_discovery: true
   Tier_1A_canonical_non_novel:
     label: "Canonical CAD/lipid/BP biology — known loci, target-level support"
     members: [APOE, ANGPTL4, CELSR2, FGF5, GALNT2]
     interpretation: |
-      Bilinen kardiyovasküler/lipid lokuslar. MR + coloc/FinnGen destekli olabilir
-      ama "novel discovery" değil. Bu lokuslarda coloc.abf no_coloc / PP.H3
-      dominant çıkması single-causal coloc.abf limitasyonu olarak yorumlanır.
+      Known cardiovascular/lipid loci. May be MR + coloc/FinnGen supported
+      but are not a "novel discovery". At these loci, a coloc.abf no_coloc / PP.H3
+      dominant result is interpreted as a limitation of single-causal coloc.abf.
     do_not_count_as_novel: true
   Tier_1B_candidate:
     label: "MR-coloc-FinnGen supported Tier 1B candidate targets (deCODE pending)"
@@ -110,29 +110,29 @@ tier_definitions:
   Tier_1B_borderline:
     label: "Borderline F<100 + extra-evidence pass"
     members: [PECAM1]
-    rationale: "F=40 ama coloc PP.H4=0.972 stable + FinnGen p=1.85e-08"
+    rationale: "F=40 but coloc PP.H4=0.972 stable + FinnGen p=1.85e-08"
   Tier_2_unresolved_locus:
-    label: "Unresolved locus-level signal (gene-level claim YASAK)"
+    label: "Unresolved locus-level signal (gene-level claim FORBIDDEN)"
     members:
       - "12_C1S_C1R": "shared causal complement locus; causal gene unresolved"
       - "15q26_FES_FURIN": "ambiguous coloc; multi-protein review required"
-    rule: "Locus claim yapılır, tek gen için target claim YASAK"
+    rule: "A locus claim is made; a target claim for a single gene is FORBIDDEN"
   Tier_2_other:
-    label: "MR pos + coloc weak/no veya replication eksik"
+    label: "MR pos + coloc weak/no or replication missing"
   Tier_3:
-    label: "Hypothesis-generating (MR-only veya filter eksik)"
+    label: "Hypothesis-generating (MR-only or filter missing)"
 
 reporting_language_rules:
   forbidden:
     - "validated novel target"
-    - "novel discovery (anchor/canonical icin yasak)"
-    - "final (v0.1 oncesi yasak)"
+    - "novel discovery (forbidden for anchor/canonical)"
+    - "final (forbidden before v0.1)"
   required:
     - "Tier 1B candidate target"
     - "MR-coloc-FinnGen supported"
     - "deCODE pending"
     - "draft v0.1"
   story_framing: |
-    "Sert filtrelerden gecen kardiyovaskuler protein hedefleri icin guvenilir
-    adjudication framework + birkac guclu underexplored aday"
-    DEGIL "cok sayida yeni hedef bulduk".
+    "A reliable adjudication framework for cardiovascular protein targets that pass
+    stringent filters + a few strong underexplored candidates"
+    NOT "we found a large number of new targets".

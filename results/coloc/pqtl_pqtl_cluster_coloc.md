@@ -1,13 +1,13 @@
-# Faz 4C — pQTL-pQTL coloc (multi-protein cluster)
+# Phase 4C — pQTL-pQTL coloc (multi-protein cluster)
 
-Aynı LD bloğunda iki protein hedefi MR-pozitif olduğunda, gerçekten aynı causal variant'ı mı paylaşıyorlar yoksa ayrı sinyaller mi? D016 kuralı.
+When two protein targets in the same LD block are MR-positive, do they truly share the same causal variant or are they distinct signals? Rule D016.
 
-**Yorum:**
-- `shared_causal_likely` (PP.H4 ≥0.80 & H4/H3 ≥5): iki protein aynı causal variant tarafından regule ediliyor → **target unresolved**
-- `distinct_causal_likely` (PP.H3 ≥0.80): farklı causal variantlar → her iki protein bağımsız hedef adayı
-- `ambiguous`: ne biri ne diğeri net
+**Interpretation:**
+- `shared_causal_likely` (PP.H4 ≥0.80 & H4/H3 ≥5): both proteins are regulated by the same causal variant → **target unresolved**
+- `distinct_causal_likely` (PP.H3 ≥0.80): distinct causal variants → each protein is an independent target candidate
+- `ambiguous`: neither is clear
 
-## Cluster sonuçları
+## Cluster results
 
 | Cluster | Protein 1 | Protein 2 | n_intersect | PP.H4 | PP.H3 | H4/H3 | Decision |
 |---------|-----------|-----------|------------:|------:|------:|------:|----------|

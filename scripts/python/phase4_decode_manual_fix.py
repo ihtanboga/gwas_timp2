@@ -1,10 +1,10 @@
-"""v0.3 — COL6A3 + PDZK1 deCODE allele-mismatch manuel re-lookup.
+"""v0.3 — COL6A3 + PDZK1 deCODE allele-mismatch manual re-lookup.
 
-Yaklaşım:
-  1. Aptamer dosyasını yeniden indir (sil-temiz, peak ~1 GB)
-  2. Lead pos GRCh38 ± 0 ve ±50 bp aralığında tüm SNV/indel kayıtları çek
-  3. Allele orientation'ı manuel kontrol et (UKB-PPP ID format vs deCODE format)
-  4. Eşleşen biallelic SNV varsa yön tayini yap; yoksa "structurally complex variant" raporla
+Approach:
+  1. Re-download the aptamer file (delete-and-clean, peak ~1 GB)
+  2. Pull all SNV/indel records in the GRCh38 lead pos ± 0 and ±50 bp window
+  3. Check allele orientation manually (UKB-PPP ID format vs deCODE format)
+  4. If a matching biallelic SNV exists, determine direction; otherwise report a "structurally complex variant"
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ TARGETS = {
 def download(filename: str, out_path: Path) -> Path:
     if out_path.exists() and out_path.stat().st_size > 1_000_000:
         return out_path
-    print(f"  İndiriliyor: {filename}", flush=True)
+    print(f"  Downloading: {filename}", flush=True)
     with requests.get(DL, params={"token": TOKEN, "file": filename}, stream=True, timeout=600) as r:
         r.raise_for_status()
         with out_path.open("wb") as fh:
@@ -55,7 +55,7 @@ def download(filename: str, out_path: Path) -> Path:
 
 
 def scan_region(gz_path: Path, chrom: str, pos: int, window: int = 50) -> list[dict]:
-    """Pos ± window bp aralığındaki kayıtları döndür."""
+    """Return the records within the pos ± window bp range."""
     out = []
     target_str = str(chrom)
     with gzip.open(gz_path, "rt") as fh:
@@ -92,7 +92,7 @@ def main() -> int:
                 print(f"  Download failed: {e}")
                 continue
 
-            # Tarama: GRCh38 pos
+            # Scan: GRCh38 pos
             hits = scan_region(fpath, info["chr"], info["pos_grch38"], window=10)
             print(f"  GRCh38 ±10bp hits: {len(hits)}")
             best_match = None
@@ -187,7 +187,7 @@ def main() -> int:
         out_path = ROOT / "results/replication/decode/decode_manual_fix_v0.3.tsv"
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out.write_csv(out_path, separator="\t")
-        print(f"\nYazıldı: {out_path}")
+        print(f"\nWritten: {out_path}")
     return 0
 
 

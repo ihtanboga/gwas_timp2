@@ -1,14 +1,14 @@
 """v0.3 — Final tier table (locked v0.3; companion to the submitted manuscript).
 
-Değişiklikler v0.2 → v0.3:
-  - PDLIM7: Tier 1B promote YASAK; Tier 2 (no primary I9_CHD replication; sec endpoint supportive)
-  - PECAM1: Tier 1B-borderline'dan Tier 2'ye düşürüldü (deCODE p=0.78, SuSiE no_coloc)
-  - COL6A3: deCODE manuel fix sonrası status güncellenir
-  - PDZK1: aynı (gene_status: structurally_complex_unresolved veya OK_no_pass post-fix)
+Changes v0.2 → v0.3:
+  - PDLIM7: Tier 1B promotion NOT ALLOWED; Tier 2 (no primary I9_CHD replication; secondary endpoint supportive)
+  - PECAM1: demoted from Tier 1B-borderline to Tier 2 (deCODE p=0.78, SuSiE no_coloc)
+  - COL6A3: status is updated after deCODE manual fix
+  - PDZK1: same (gene_status: structurally_complex_unresolved or OK_no_pass post-fix)
   - C1S/C1R: locus-level (Tier 2 unresolved)
   - FES: Tier 1B with cluster flag
   - FURIN: Tier 3 cluster
-  - SuSiE LD-FAIL → "supportive only", tier upgrade için kullanılmaz
+  - SuSiE LD-FAIL → "supportive only", not used for tier upgrade
 """
 from __future__ import annotations
 
@@ -158,17 +158,17 @@ def main() -> int:
     md = []
     md.append("# Tier Table — v0.3 (locked; companion to the submitted manuscript)\n")
     md.append("> **Scope:** Locked v0.3 tier table; companion to the submitted manuscript.\n")
-    md.append("**v0.2 → v0.3 değişiklikleri:**")
-    md.append("- **PDLIM7:** Tier 1B'ye PROMOTE YOK; Tier 2 secondary-endpoint-supportive (primary I9_CHD FinnGen p=0.116, post-hoc promotion yok).")
-    md.append("- **PECAM1:** Tier 1B-borderline'dan **Tier 2 borderline-conflicted**'a düşürüldü (F=40 + deCODE p=0.78 no PASS + SuSiE no_coloc).")
+    md.append("**v0.2 → v0.3 changes:**")
+    md.append("- **PDLIM7:** NO PROMOTION to Tier 1B; Tier 2 secondary-endpoint-supportive (primary I9_CHD FinnGen p=0.116, no post-hoc promotion).")
+    md.append("- **PECAM1:** demoted from Tier 1B-borderline to **Tier 2 borderline-conflicted** (F=40 + deCODE p=0.78 no PASS + SuSiE no_coloc).")
     md.append("- **PDZK1:** Tier 2 no_finngen_replication (no primary CHD replication; deCODE structurally complex variant).")
-    md.append("- **COL6A3:** Tier 1B underexplored kalır; deCODE durumu manuel fix ile güncellenir (allele-orientation unresolved if structurally complex).")
+    md.append("- **COL6A3:** remains Tier 1B underexplored; deCODE status is updated via manual fix (allele-orientation unresolved if structurally complex).")
     md.append("- **C1S/C1R:** Tier 2 unresolved complement locus (locus-level claim only).")
     md.append("- **FES:** Tier 1B with 15q26 cluster flag (FES* notation).")
     md.append("- **FURIN:** Tier 3 strong-MR/no-coloc 15q26 cluster.")
-    md.append("- **SuSiE LD-FAIL (8 lokus):** explicitly *supportive only*; not used for tier upgrade per D6.")
-    md.append("- **deCODE accounting:** gene-level (manuscript main) + aptamer-level (supp) ayrımı yapıldı.\n")
-    md.append("**Tier 1B underexplored kapsamı v0.3:** 8 candidate (FES*, TGFB1, FN1, HYOU1, **TIMP2**, LMOD1, COL6A3, INHBC).")
+    md.append("- **SuSiE LD-FAIL (8 loci):** explicitly *supportive only*; not used for tier upgrade per D6.")
+    md.append("- **deCODE accounting:** gene-level (manuscript main) + aptamer-level (supp) was separated.\n")
+    md.append("**Tier 1B underexplored scope v0.3:** 8 candidate (FES*, TGFB1, FN1, HYOU1, **TIMP2**, LMOD1, COL6A3, INHBC).")
     md.append("**Most-supported candidate:** TIMP2 (4-source convergent).\n")
 
     md.append("## Tier counts (v0.3)\n")
@@ -180,7 +180,7 @@ def main() -> int:
     for tier_label, header in [
         ("Tier_1A_calibration_anchor", "## Tier 1A — Calibration anchors"),
         ("Tier_1A_canonical_non_novel", "## Tier 1A — Canonical non-novel loci"),
-        ("Tier_1B_candidate_underexplored", "## Tier 1B — Underexplored candidate targets (deCODE + SuSiE entegre)"),
+        ("Tier_1B_candidate_underexplored", "## Tier 1B — Underexplored candidate targets (deCODE + SuSiE integrated)"),
         ("Tier_2_borderline_conflicted", "## Tier 2 — Borderline / conflicted (PECAM1)"),
         ("Tier_2_secondary_endpoint_supportive", "## Tier 2 — Secondary-endpoint supportive (PDLIM7)"),
         ("Tier_2_no_finngen_replication", "## Tier 2 — No primary FinnGen I9_CHD replication"),
@@ -225,7 +225,7 @@ def main() -> int:
     md.append("**Underexplored Tier 1B candidate with the most complete evidence profile:** TIMP2 (across MR, coloc.abf, coloc.susie, FinnGen, deCODE cross-platform pQTL replication, and eQTLGen; therapeutic direction unresolved).")
 
     OUT_MD.write_text("\n".join(md))
-    print(f"Yazıldı:\n  {OUT_TSV}\n  {OUT_MD}\n  {OUT_ACCOUNTING}")
+    print(f"Written:\n  {OUT_TSV}\n  {OUT_MD}\n  {OUT_ACCOUNTING}")
     print()
     print("=== Tier counts v0.3 ===")
     print(counts)

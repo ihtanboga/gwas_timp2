@@ -1,10 +1,10 @@
-"""Faz 4G: eQTLGen Phase I (whole blood) cis-eQTL support.
+"""Phase 4G: eQTLGen Phase I (whole blood) cis-eQTL support.
 
-Tier 1B candidate'lar için:
-  - Aynı SNP cis-eQTL pozitif mi?
-  - Yön doğru mu? (genelde ↑expression → ↑protein concordance, ama ters de olabilir — flag)
+For Tier 1B candidates:
+  - Is there a positive cis-eQTL at the same SNP?
+  - Is the direction correct? (usually ↑expression → ↑protein concordance, but it can be inverse — flag)
 
-eQTLGen kolonlar:
+eQTLGen columns:
   Pvalue, SNP, SNPChr, SNPPos, AssessedAllele, OtherAllele, Zscore,
   Gene, GeneSymbol, GeneChr, GenePos, NrCohorts, NrSamples, FDR, BonferroniP
 Build: GRCh37
@@ -38,7 +38,7 @@ def build_index() -> Path:
     if EQTLGEN_DB.exists() and EQTLGEN_DB.stat().st_size > 1_000_000:
         return EQTLGEN_DB
     EQTLGEN_DB.parent.mkdir(parents=True, exist_ok=True)
-    print(f"DuckDB index oluşturuluyor: {EQTLGEN_DB}", flush=True)
+    print(f"Building DuckDB index: {EQTLGEN_DB}", flush=True)
     con = duckdb.connect(str(EQTLGEN_DB))
     con.execute(f"""
         CREATE TABLE eqtlgen AS
@@ -69,7 +69,7 @@ def main() -> int:
     con = duckdb.connect(str(EQTLGEN_DB), read_only=True)
     fdr = pl.read_csv(GENE_FDR, separator="\t")
     targets = [t for t in TARGETS if t in fdr["gene"].to_list()]
-    print(f"Hedef: {len(targets)}")
+    print(f"Targets: {len(targets)}")
 
     rows = []
     for gene in targets:
@@ -80,7 +80,7 @@ def main() -> int:
         oa = r["other_allele"].upper()
         beta_pqtl = float(r["beta_x"])
 
-        # eQTLGen lookup: aynı SNP + bu gene için cis-eQTL
+        # eQTLGen lookup: cis-eQTL at the same SNP for this gene
         eq = con.execute(
             """SELECT * FROM eqtlgen
                WHERE chr = ? AND pos_grch37 = ? AND gene_symbol = ?
@@ -93,7 +93,7 @@ def main() -> int:
             "ukbppp_ea": ea, "ukbppp_beta": beta_pqtl,
         }
         if eq is None:
-            # Aynı pozisyonda farklı gen için cis-eQTL var mı? (multi-gene locus)
+            # Is there a cis-eQTL for a different gene at the same position? (multi-gene locus)
             any_eq = con.execute(
                 """SELECT gene_symbol, z, p, fdr FROM eqtlgen
                    WHERE chr = ? AND pos_grch37 = ?
@@ -135,17 +135,17 @@ def main() -> int:
     df.write_csv(OUT_TSV, separator="\t")
 
     # Markdown
-    md = ["# Faz 4G — eQTLGen cis-eQTL support (whole blood)\n",
-          "**Aynı lead variant pozisyonunda eQTLGen Phase I (FDR<0.05) cis-eQTL desteği.**",
-          "Aynı yön (z × β_pQTL > 0): ↑mRNA → ↑protein concordance.",
-          "Ters yön: post-translational regulation veya assay artifact ipucu.\n"]
+    md = ["# Phase 4G — eQTLGen cis-eQTL support (whole blood)\n",
+          "**eQTLGen Phase I (FDR<0.05) cis-eQTL support at the same lead-variant position.**",
+          "Same direction (z × β_pQTL > 0): ↑mRNA → ↑protein concordance.",
+          "Inverse direction: hint of post-translational regulation or assay artefact.\n"]
     n_ok = sum(1 for r in rows if r.get("status") == "OK")
     n_concord = sum(1 for r in rows if r.get("same_direction_protein_mrna") is True)
-    md.append(f"- Test edilen hedef: {len(rows)}")
-    md.append(f"- eQTL bulundu: {n_ok}")
-    md.append(f"- Concordant yön (mRNA-protein): {n_concord}")
+    md.append(f"- Targets tested: {len(rows)}")
+    md.append(f"- eQTL found: {n_ok}")
+    md.append(f"- Concordant direction (mRNA–protein): {n_concord}")
     md.append("")
-    md.append("| Gene | eQTL z | eQTL p | FDR | N | Concordant? | Yorum |")
+    md.append("| Gene | eQTL z | eQTL p | FDR | N | Concordant? | Comment |")
     md.append("|------|-------:|-------:|----:|--:|:-----------:|-------|")
     for r in rows:
         if r.get("status") != "OK":
@@ -158,7 +158,7 @@ def main() -> int:
             f"{r['interpretation']} |"
         )
     OUT_MD.write_text("\n".join(md))
-    print(f"\nÖzet: {OUT_TSV}\n        {OUT_MD}")
+    print(f"\nSummary: {OUT_TSV}\n        {OUT_MD}")
     return 0
 
 

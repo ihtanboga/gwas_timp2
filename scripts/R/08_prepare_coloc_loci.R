@@ -1,9 +1,10 @@
 #!/usr/bin/env Rscript
 # 08_prepare_coloc_loci.R
-# Shortlist (q<0.10 + pozitif kontrol + manual) hedeflerin lead cis-pQTL'i etrafında
-# ±1 Mb pencere oluşturur, hem exposure hem CAD outcome için region sumstats çeker.
+# Builds a ±1 Mb window around the lead cis-pQTL of the shortlist
+# (q<0.10 + positive control + manual) targets, and pulls region sumstats for
+# both the exposure and the CAD outcome.
 #
-# Çıktı: data/loci/<gene>__<exposure>__<outcome>__region.parquet
+# Output: data/loci/<gene>__<exposure>__<outcome>__region.parquet
 # Required columns: snp, chr, pos, ea, oa, beta, varbeta or se, p, eaf/maf, N, type, s
 
 suppressPackageStartupMessages({
@@ -14,4 +15,4 @@ suppressPackageStartupMessages({
 })
 
 # TODO: implement
-stop("08_prepare_coloc_loci.R: implement after Faz 2.")
+stop("08_prepare_coloc_loci.R: implement after Phase 2.")

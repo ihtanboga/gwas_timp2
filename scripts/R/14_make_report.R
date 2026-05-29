@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 14_make_report.R
-# STROBE-MR uyumlu HTML rapor + plot suite üretir.
-# Bölümler: Background, data sources & access, design, exposure, outcome,
+# Produces a STROBE-MR-compliant HTML report + plot suite.
+# Sections: Background, data sources & access, design, exposure, outcome,
 # instrument selection, harmonization, MR methods, coloc methods, multiple testing,
 # sensitivity, replication, drug annotation, results, tier 1, limitations,
 # reproducibility, STROBE-MR checklist.
@@ -13,4 +13,4 @@ suppressPackageStartupMessages({
 })
 
 # TODO: implement (renders results/reports/final_report.html)
-stop("14_make_report.R: implement at end of Faz 5.")
+stop("14_make_report.R: implement at end of Phase 5.")

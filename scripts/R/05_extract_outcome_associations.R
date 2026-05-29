@@ -1,12 +1,12 @@
 #!/usr/bin/env Rscript
 # 05_extract_outcome_associations.R
-# Instrument SNP'leri için outcome GWAS'tan etki tahminlerini çıkarır.
+# Extracts effect estimates from the outcome GWAS for the instrument SNPs.
 #
-# Akış:
-#   1. instruments dosyasını oku.
-#   2. Outcome harmonized parquet'ten SNP listesine göre lookup.
-#   3. Allele harmonize: TwoSampleMR::harmonise_data().
-#   4. Yaz: data/harmonized/<exposure>__<outcome>.parquet
+# Workflow:
+#   1. Read the instruments file.
+#   2. Look up the SNP list in the outcome harmonized parquet.
+#   3. Allele harmonization: TwoSampleMR::harmonise_data().
+#   4. Write: data/harmonized/<exposure>__<outcome>.parquet
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -17,4 +17,4 @@ suppressPackageStartupMessages({
 })
 
 # TODO: implement
-stop("05_extract_outcome_associations.R: implement after Faz 0.")
+stop("05_extract_outcome_associations.R: implement after Phase 0.")

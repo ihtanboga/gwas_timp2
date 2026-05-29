@@ -1,6 +1,7 @@
-# Pipeline'ın naive "↑plasma protein → ↑CAD" yorumunu bozan, ölçülen miktar ile
-# fonksiyonel pathway arasında ayrışma olan hedefler için özel kurallar.
-# Kaynak: Faz 1 pilot bulguları + 2026-05-08 collaborator response.
+# Special rules for targets where there is a divergence between the measured quantity
+# and the functional pathway, which breaks the pipeline's naive "↑plasma protein → ↑CAD"
+# interpretation.
+# Source: Phase 1 pilot findings + 2026-05-08 collaborator response.
 
 special_biology_flags:
 
@@ -73,7 +74,7 @@ special_biology_flags:
       plasma LDLR pQTL → CAD signal as if it were hepatic LDLR activity unless
       supported by orthogonal evidence (lipid traits + liver eQTL + coloc).
 
-# Genel kurallar
+# General rules
 defaults:
   promotion_to_tier1_requires_passing_special_flag: true
   if_flagged_use_pathway_direction_for_drug_inference: true

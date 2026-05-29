@@ -1,15 +1,15 @@
-"""Faz 2A FDR — analyte-level + gene-level (UniProt collapsed).
+"""Phase 2A FDR — analyte-level + gene-level (UniProt collapsed).
 
-D17 kararı: aynı UniProt farklı OID için iki seviye raporla.
+D17 decision: report two levels for the same UniProt across different OIDs (analyte vs gene).
 
 Outputs:
   - results/mr/phase2/cad_aragam2022_ukbppp_fdr_analyte.tsv
   - results/mr/phase2/cad_aragam2022_ukbppp_fdr_gene.tsv
-  - results/mr/phase2/cad_aragam2022_ukbppp_shortlist_q10_gene_FROZEN.tsv  (Faz 3 coloc input)
+  - results/mr/phase2/cad_aragam2022_ukbppp_shortlist_q10_gene_FROZEN.tsv  (Phase 3 coloc input)
   - results/mr/phase2/cad_aragam2022_ukbppp_shortlist_q05_gene_FROZEN.tsv
   - results/mr/phase2/cad_aragam2022_ukbppp_summary_v2.md
 
-Frozen gene-level shortlist Faz 3 coloc inputu için referans.
+Frozen gene-level shortlist is the reference for the Phase 3 coloc input.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def attach_flag(df: pl.DataFrame, flags: dict, anchors: dict) -> pl.DataFrame:
 
 def main() -> int:
     df = pl.read_csv(RAW, separator="\t")
-    print(f"Toplam satır: {len(df)}")
+    print(f"Total rows: {len(df)}")
     ok = df.filter(pl.col("status") == "OK").with_columns(
         pl.col("wald_p").cast(pl.Float64),
         pl.col("OR").cast(pl.Float64),
@@ -83,7 +83,7 @@ def main() -> int:
     n_a10 = len(analyte.filter(pl.col("q_bh_analyte") < 0.10))
     print(f"Analyte-level: n={len(analyte)}  q<0.05={n_a05}  q<0.10={n_a10}")
 
-    # ── 2) Gene-level collapsed: aynı uniprot için min wald_p satırı ─────────
+    # ── 2) Gene-level collapsed: min wald_p row for the same uniprot ─────────
     # Tiebreak: F_stat largest, then wald_p smallest
     gene_collapsed = (
         ok.sort(["uniprot", "wald_p", "F_stat"], descending=[False, False, True])
@@ -101,18 +101,18 @@ def main() -> int:
     g05.write_csv(OUT_GENE_Q05, separator="\t")
     g10.write_csv(OUT_GENE_Q10, separator="\t")
     print(f"Gene-level: q<0.05={len(g05)}  q<0.10={len(g10)}")
-    print(f"\n*** FROZEN coloc input için: q<0.10 gene-level shortlist = {len(g10)} hedef")
+    print(f"\n*** For the FROZEN coloc input: q<0.10 gene-level shortlist = {len(g10)} targets")
     print(f"    {OUT_GENE_Q10}\n")
 
-    # ── 3) Cross-panel concordance — duplicate analyte içinde yön/büyüklük ───
+    # ── 3) Cross-panel concordance — direction/magnitude within duplicate analytes ───
     multi_analyte_genes = (
         ok.group_by("uniprot").agg(pl.len().alias("n_analytes"), pl.col("gene").first())
           .filter(pl.col("n_analytes") > 1)
     )
-    print(f"\nCross-panel duplicate analyte olan UniProt: {len(multi_analyte_genes)}")
+    print(f"\nUniProt with cross-panel duplicate analytes: {len(multi_analyte_genes)}")
     print(multi_analyte_genes)
 
-    # Concordance check: aynı gene'in analyte'ları arasında β yönü uyumu
+    # Concordance check: β direction agreement among analytes of the same gene
     concordance = []
     for row in multi_analyte_genes.iter_rows(named=True):
         u = row["uniprot"]
@@ -134,20 +134,20 @@ def main() -> int:
 
     # ── 4) Summary markdown ───────────────────────────────────────────────────
     md = []
-    md.append("# Faz 2A — Analyte-level + Gene-level FDR (Faz 3 öncesi DEDUP)\n")
-    md.append(f"## Sayılar\n")
-    md.append(f"- Toplam panel satırı (raw output): {len(df)}")
+    md.append("# Phase 2A — Analyte-level + Gene-level FDR (DEDUP before Phase 3)\n")
+    md.append(f"## Counts\n")
+    md.append(f"- Total panel rows (raw output): {len(df)}")
     md.append(f"- OK status (testable analytes): {len(ok)}")
-    md.append(f"- Cross-panel duplicate analyte olan UniProt: {len(multi_analyte_genes)}")
+    md.append(f"- UniProt with cross-panel duplicate analytes: {len(multi_analyte_genes)}")
     md.append(f"- Gene-level (UniProt-collapsed): {len(gene_collapsed)}\n")
-    md.append("## FDR sonuçları\n")
-    md.append("| Seviye | n | q<0.05 | q<0.10 |")
+    md.append("## FDR results\n")
+    md.append("| Level | n | q<0.05 | q<0.10 |")
     md.append("|--------|---|--------|--------|")
     md.append(f"| Analyte-level | {len(analyte)} | {n_a05} | {n_a10} |")
     md.append(f"| **Gene-level (FROZEN)** | **{len(gene_df)}** | **{len(g05)}** | **{len(g10)}** |")
     md.append("")
-    md.append("## Cross-panel concordance (hangi proteinler birden fazla panelde ölçüldü)\n")
-    md.append("| Gene | UniProt | n_analytes | Aynı yön? | min p | max p | OR range |")
+    md.append("## Cross-panel concordance (which proteins were measured on more than one panel)\n")
+    md.append("| Gene | UniProt | n_analytes | Same direction? | min p | max p | OR range |")
     md.append("|------|---------|-----------:|:---------:|------:|------:|----------|")
     for r in conc_df.sort("min_p").iter_rows(named=True):
         md.append(
@@ -166,10 +166,10 @@ def main() -> int:
             f"{r['special_biology_flag']} | {r['clinical_anchor_flag']} |"
         )
     md.append("")
-    md.append(f"## Suggestive: q<0.10 (q≥0.05 ek, n={len(g10) - len(g05)})\n")
+    md.append(f"## Suggestive: q<0.10 (additional with q≥0.05, n={len(g10) - len(g05)})\n")
     extra_g = g10.filter(pl.col("q_bh_gene") >= 0.05)
     if len(extra_g) == 0:
-        md.append("_(yok)_")
+        md.append("_(none)_")
     else:
         md.append("| Gene | OR | p | q | Special flag | Anchor |")
         md.append("|------|------|---|---|--------------|--------|")
@@ -179,14 +179,14 @@ def main() -> int:
                 f"{r['special_biology_flag']} | {r['clinical_anchor_flag']} |"
             )
     md.append("")
-    md.append("## Faz 3 hazırlık notu\n")
-    md.append(f"Coloc input için **gene-level FROZEN q<0.10 shortlist** kullanılır:")
-    md.append(f"  `{OUT_GENE_Q10.name}` ({len(g10)} hedef)")
-    md.append("Cross-panel duplicate analyte'lı hedefler için coloc tek lead OID üzerinden çalıştırılır;")
-    md.append("ama post-coloc raporlamada tüm panel'lerden Wald sonuçları gösterilir.")
+    md.append("## Phase 3 preparation note\n")
+    md.append(f"The coloc input uses the **gene-level FROZEN q<0.10 shortlist**:")
+    md.append(f"  `{OUT_GENE_Q10.name}` ({len(g10)} targets)")
+    md.append("For targets with cross-panel duplicate analytes, coloc is run on a single lead OID;")
+    md.append("but in post-coloc reporting the Wald results from all panels are shown.")
 
     OUT_MD.write_text("\n".join(md))
-    print(f"\nÇıktılar:")
+    print(f"\nOutputs:")
     for p in [OUT_ANALYTE, OUT_GENE, OUT_GENE_Q10, OUT_GENE_Q05, conc_path, OUT_MD]:
         print(f"  {p}")
     return 0

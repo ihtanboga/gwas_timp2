@@ -1,25 +1,25 @@
-"""Faz 2A: UKB-PPP cis-pQTL → Aragam 2022 CAD proteome-wide MR (streaming).
+"""Phase 2A: UKB-PPP cis-pQTL → Aragam 2022 CAD proteome-wide MR (streaming).
 
-Akış (her protein için):
-  1. olink_protein_map_3k_v1.tsv'ten gen koordinatları al.
-  2. (skip_existing) sonuç zaten varsa atla.
-  3. Synapse'ten .tar indir → data/raw/ukbppp/european/.
-  4. Tar içinden sadece gen chr'sinin .gz'sini çıkar → data/raw/ukbppp/cis_per_chr/.
-  5. cis ±500 kb GRCh38 + INFO≥0.8 + LOG10P>=7.30 (p<5e-8) filtre.
-  6. Lead cis-pQTL'i seç (max LOG10P).
+Workflow (for each protein):
+  1. Get gene coordinates from olink_protein_map_3k_v1.tsv.
+  2. (skip_existing) skip if the result already exists.
+  3. Download .tar from Synapse → data/raw/ukbppp/european/.
+  4. Extract only the gene chr's .gz from the tar → data/raw/ukbppp/cis_per_chr/.
+  5. Filter cis ±500 kb GRCh38 + INFO≥0.8 + LOG10P>=7.30 (p<5e-8).
+  6. Select the lead cis-pQTL (max LOG10P).
   7. Liftover hg38→hg19.
-  8. Aragam DuckDB'de marker = "{chr}:{pos}_{A1}_{A2}" lookup.
-  9. Allele harmonize et, beta/SE flip eğer gerekirse.
- 10. Wald ratio + 95% CI + p hesapla.
- 11. Sonuç satırını TSV'ye append et.
- 12. Cache temizle: .tar ve cis_per_chr klasörü sil (--keep ile devre dışı).
+  8. Look up marker = "{chr}:{pos}_{A1}_{A2}" in the Aragam DuckDB.
+  9. Harmonize alleles, flip beta/SE if needed.
+ 10. Compute Wald ratio + 95% CI + p.
+ 11. Append the result row to the TSV.
+ 12. Clean the cache: delete .tar and cis_per_chr folder (disabled with --keep).
 
-Çıktılar:
-  - results/mr/phase2/cad_aragam2022_ukbppp_proteome_raw.tsv   (anlık append'li)
+Outputs:
+  - results/mr/phase2/cad_aragam2022_ukbppp_proteome_raw.tsv   (appended on the fly)
   - logs/phase2_processing_manifest.tsv                         (status per protein)
 
-Sonlanma sonrası:
-  - BH-FDR uygula → cad_aragam2022_ukbppp_fdr.tsv
+After completion:
+  - Apply BH-FDR → cad_aragam2022_ukbppp_fdr.tsv
   - q<0.10 shortlist → cad_aragam2022_ukbppp_shortlist_q10.tsv
 """
 from __future__ import annotations
@@ -83,7 +83,7 @@ MANIFEST_COLS = [
 
 
 def get_synapse_id_for_gene(syn: synapseclient.Synapse, gene: str) -> str | None:
-    """syn51365303 European discovery klasöründe gene_*.tar dosyasının ID'si."""
+    """ID of the gene_*.tar file in the syn51365303 European discovery folder."""
     children = list(syn.getChildren("syn51365303", includeTypes=["file"]))
     for c in children:
         if c["name"].split("_", 1)[0] == gene:
@@ -93,7 +93,7 @@ def get_synapse_id_for_gene(syn: synapseclient.Synapse, gene: str) -> str | None
 
 def load_panel(map_path: Path) -> pl.DataFrame:
     df = pl.read_csv(map_path, separator="\t")
-    # Kullanılacak kolonlar:
+    # Columns to use:
     cols = ["UKBPPP_ProteinID", "OlinkID", "UniProt", "Panel",
             "HGNC.symbol", "ensembl_id", "chr", "gene_start", "gene_end"]
     df = df.select(cols).rename({"HGNC.symbol": "gene"})
@@ -105,7 +105,7 @@ def load_panel(map_path: Path) -> pl.DataFrame:
 
 
 def download_tar(syn: synapseclient.Synapse, syn_id: str, gene: str) -> Path:
-    """Tar mevcutsa atla, değilse Synapse'ten indir."""
+    """Skip if the tar already exists, otherwise download from Synapse."""
     existing = list(TAR_DIR.glob(f"{gene}_*.tar"))
     if existing:
         return existing[0]
@@ -125,7 +125,7 @@ def extract_chr_gz(tar_path: Path, gene: str, chrom: str) -> Path:
                 target_path = out_dir / m.name
                 break
     if target_path is None:
-        raise RuntimeError(f"chr{chrom} dosyası tar içinde yok: {tar_path.name}")
+        raise RuntimeError(f"chr{chrom} file not found in tar: {tar_path.name}")
     return target_path
 
 
@@ -190,7 +190,7 @@ def _get_worker_resources(token: str, db_path: Path):
 
 
 def _build_syn_id_cache(syn: synapseclient.Synapse) -> dict[str, str]:
-    """Tüm European discovery dosya isimlerini gen → syn_id eşlemesine çevir."""
+    """Convert all European discovery file names into a gene → syn_id mapping."""
     children = list(syn.getChildren("syn51365303", includeTypes=["file"]))
     return {c["name"].split("_", 1)[0]: c["id"] for c in children}
 
@@ -319,12 +319,12 @@ def _worker(token: str, db_path: Path, panel_row: dict, syn_id_cache: dict[str, 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--genes", nargs="+", help="sadece bu genleri çalıştır (test/pilot için)")
-    ap.add_argument("--limit", type=int, default=None, help="ilk N protein")
-    ap.add_argument("--skip-existing", action="store_true", help="OUT_RAW'da gene varsa atla")
-    ap.add_argument("--keep", action="store_true", help="indirilen .tar ve cis_per_chr dosyalarını silme")
+    ap.add_argument("--genes", nargs="+", help="run only these genes (for testing/pilot)")
+    ap.add_argument("--limit", type=int, default=None, help="first N proteins")
+    ap.add_argument("--skip-existing", action="store_true", help="skip if gene already in OUT_RAW")
+    ap.add_argument("--keep", action="store_true", help="do not delete downloaded .tar and cis_per_chr files")
     ap.add_argument("--out", default=str(OUT_RAW), help="output TSV path")
-    ap.add_argument("--workers", type=int, default=1, help="paralel worker sayısı (default 1, önerilen 4-8)")
+    ap.add_argument("--workers", type=int, default=1, help="number of parallel workers (default 1, recommended 4-8)")
     args = ap.parse_args()
 
     out_path = Path(args.out)
@@ -333,7 +333,7 @@ def main() -> int:
         print("ERROR: SYNAPSE_AUTH_TOKEN not set", file=sys.stderr)
         return 1
 
-    # Main thread Synapse (syn_id cache için)
+    # Main thread Synapse (for syn_id cache)
     syn_main = synapseclient.Synapse()
     syn_main.login(authToken=token, silent=True)
 
@@ -343,19 +343,19 @@ def main() -> int:
     if args.limit:
         panel = panel.head(args.limit)
 
-    print(f"Çalıştırılacak protein sayısı: {len(panel)}")
+    print(f"Number of proteins to run: {len(panel)}")
     print(f"Output: {out_path}")
     print(f"Cache cleanup: {'OFF' if args.keep else 'ON'}")
     print(f"Workers: {args.workers}", flush=True)
 
-    print("Synapse syn_id cache hazırlanıyor...", flush=True)
+    print("Preparing Synapse syn_id cache...", flush=True)
     syn_id_cache = _build_syn_id_cache(syn_main)
-    print(f"  {len(syn_id_cache)} dosya cached.\n", flush=True)
+    print(f"  {len(syn_id_cache)} files cached.\n", flush=True)
 
     rows = list(panel.iter_rows(named=True))
     if args.skip_existing:
         rows = [r for r in rows if not already_done(out_path, r["gene"])]
-        print(f"  skip-existing → {len(rows)} kalan", flush=True)
+        print(f"  skip-existing → {len(rows)} remaining", flush=True)
     n = len(rows)
 
     if args.workers <= 1:
@@ -402,7 +402,7 @@ def main() -> int:
                 else:
                     print(f"[{completed:4d}/{n}] {gene:14s} {r.get('status','')} ({r.get('_elapsed_s',0):.0f}s)", flush=True)
 
-    print(f"\nBitti. Sonuçlar: {out_path}")
+    print(f"\nDone. Results: {out_path}")
     return 0
 
 

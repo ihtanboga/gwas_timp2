@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# 00_setup.R — proje ortamı + paket kontrolü
-# Çalıştır: Rscript scripts/R/00_setup.R
+# 00_setup.R — project environment + package check
+# Run: Rscript scripts/R/00_setup.R
 
 suppressPackageStartupMessages({
   if (!requireNamespace("renv", quietly = TRUE)) install.packages("renv", repos = "https://cloud.r-project.org")
@@ -53,12 +53,12 @@ install_if_missing_gh(github_pkgs)
 
 opengwas_jwt <- Sys.getenv("OPENGWAS_JWT", unset = NA)
 if (is.na(opengwas_jwt) || opengwas_jwt == "") {
-  message("UYARI: OPENGWAS_JWT environment variable boş. ieugwasr çağrıları rate-limited olur.")
+  message("WARNING: OPENGWAS_JWT environment variable is empty. ieugwasr calls will be rate-limited.")
 } else {
-  message("OPENGWAS_JWT bulundu (uzunluk = ", nchar(opengwas_jwt), ").")
+  message("OPENGWAS_JWT found (length = ", nchar(opengwas_jwt), ").")
 }
 
 cfg <- yaml::read_yaml(here::here("config", "data_registry.yml"))
 params <- yaml::read_yaml(here::here("config", "analysis_params.yml"))
-message("Registry yüklendi: ", length(cfg$exposures), " exposure, ", length(cfg$outcomes), " outcome.")
-message("Setup tamam.")
+message("Registry loaded: ", length(cfg$exposures), " exposures, ", length(cfg$outcomes), " outcomes.")
+message("Setup complete.")

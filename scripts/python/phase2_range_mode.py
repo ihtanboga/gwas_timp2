@@ -1,13 +1,13 @@
-"""Faz 2A SPEED OVERRIDE: Range-based tar member extraction.
+"""Phase 2A SPEED OVERRIDE: Range-based tar member extraction.
 
-hız patch'i. Her protein için:
-  1. Synapse'ten pre-signed URL al (1 REST call).
-  2. Tar header'ları sequentially sniff: 24 × 1 KB range request, 1 keep-alive Session.
-  3. Sadece hedef chr member'ın offset+size'ını bul.
-  4. O range'i tek HTTP isteğiyle çek (~25-50 MB).
+Speed optimization. For each protein:
+  1. Get a pre-signed URL from Synapse (1 REST call).
+  2. Sniff the tar headers sequentially: 24 × 1 KB range requests, 1 keep-alive Session.
+  3. Find only the offset+size of the target chr member.
+  4. Fetch that range in a single HTTP request (~25-50 MB).
   5. Gzip decode → polars filter → cis lead → liftover → Aragam DuckDB lookup → Wald.
 
-Beklenen: 547 MB tam tar yerine ~40-50 MB / protein. ~10x bandwidth tasarrufu.
+Expected: ~40-50 MB / protein instead of the 547 MB full tar. ~10x bandwidth savings.
 """
 from __future__ import annotations
 
@@ -224,7 +224,7 @@ def process_gene(token: str, db_path: Path, panel_row: dict, syn_id_cache: dict[
         target_token = f"discovery_chr{chrom}_{gene}"
         member = find_member_in_tar(sess, url, target_token, max_members=30)
         if member is None:
-            # Yeniden URL al ve tekrar dene (URL expired olabilir)
+            # Get the URL again and retry (the URL may have expired)
             url, _ = get_presigned_url(syn, syn_id)
             member = find_member_in_tar(sess, url, target_token, max_members=30)
             if member is None:
@@ -232,7 +232,7 @@ def process_gene(token: str, db_path: Path, panel_row: dict, syn_id_cache: dict[
                 out["_elapsed_s"] = time.time() - t0
                 return out
 
-        # Hedef member content çek
+        # Fetch the target member content
         gz_bytes = fetch_range(sess, url, member["content_offset"], member["size"])
         # Gunzip + parse
         with gzip.GzipFile(fileobj=io.BytesIO(gz_bytes)) as gz:
@@ -319,20 +319,20 @@ def main() -> int:
         panel = panel.filter(pl.col("gene").is_in(args.genes))
     if args.limit:
         panel = panel.head(args.limit)
-    print(f"Panel proteinleri: {len(panel)}")
+    print(f"Panel proteins: {len(panel)}")
     print(f"Output: {out_path}")
     print(f"Workers: {args.workers}", flush=True)
 
     print("Synapse syn_id cache...", flush=True)
     syn_id_cache = _build_syn_id_cache(syn_main)
-    print(f"  {len(syn_id_cache)} dosya cached.", flush=True)
+    print(f"  {len(syn_id_cache)} files cached.", flush=True)
 
     # Resume mode: skip terminal-status genes
     completed = load_completed_genes(out_path)
-    print(f"Halihazırda terminal status'lu: {len(completed)} gen → skip", flush=True)
+    print(f"Already with terminal status: {len(completed)} genes → skip", flush=True)
     rows = [r for r in panel.iter_rows(named=True) if r["gene"] not in completed]
     n = len(rows)
-    print(f"İşlenecek: {n}\n", flush=True)
+    print(f"To process: {n}\n", flush=True)
 
     completed_count = 0
     start = time.time()
@@ -361,7 +361,7 @@ def main() -> int:
                     f"({r.get('_elapsed_s', 0):.0f}s)  ETA={eta_min:.0f}min")
             print(line, flush=True)
 
-    print(f"\nBitti. Toplam {time.time()-start:.0f}s. Sonuçlar: {out_path}")
+    print(f"\nDone. Total {time.time()-start:.0f}s. Results: {out_path}")
     return 0
 
 

@@ -1,8 +1,8 @@
-"""Faz 4F: Final Tier 1A/1B/2/3 table (coloc.susie/deCODE öncesi DRAFT).
+"""Phase 4F: Final Tier 1A/1B/2/3 table (DRAFT, before coloc.susie/deCODE).
 
-Birleştirir: gene-level FDR + coloc.abf + pQTL-pQTL cluster + FinnGen replication
+Combines: gene-level FDR + coloc.abf + pQTL-pQTL cluster + FinnGen replication
 + clinical anchor + special biology flags.
-Tier kuralları: config/decision_overrides_phase4.yml.
+Tier rules: config/decision_overrides_phase4.yml.
 """
 from __future__ import annotations
 
@@ -32,8 +32,8 @@ def main() -> int:
     phase4 = yaml.safe_load(PHASE4.read_text())
 
     anchors = phase4["tier_definitions"]["Tier_1A"]["members"]
-    multi_causal_hedefler = list(phase4["multi_causal_anchor_policy"].keys())
-    multi_causal_hedefler = [g for g in multi_causal_hedefler if g != "general_rule" and g != "reason"]
+    multi_causal_targets = list(phase4["multi_causal_anchor_policy"].keys())
+    multi_causal_targets = [g for g in multi_causal_targets if g != "general_rule" and g != "reason"]
 
     # Pivot FinnGen: I9_CHD pass + I9_MI_STRICT pass
     fg_chd = finngen.filter((pl.col("endpoint") == "I9_CHD") & (pl.col("status") == "OK")).select(
@@ -48,7 +48,7 @@ def main() -> int:
     df = df.join(fg_chd, on="gene", how="left")
     df = df.join(fg_mi, on="gene", how="left")
 
-    # Cluster bilgisi
+    # Cluster information
     cluster_map = {}
     for r in pqtl_pqtl.iter_rows(named=True):
         for g in [r.get("g1", ""), r.get("g2", "")]:
@@ -63,26 +63,26 @@ def main() -> int:
         pl.col("gene").map_elements(lambda g: cluster_map.get(g, {}).get("partner", ""), return_dtype=pl.Utf8).alias("cluster_partner"),
     )
 
-    # Tier ataması
+    # Tier assignment
     def assign_tier(row: dict) -> str:
         gene = row["gene"]
         if gene in anchors:
             return "Tier_1A_anchor"
-        # Multi-causal canonical (LPA, APOE, ANGPTL4 — coloc.abf no ama anchor recovery)
-        if gene in multi_causal_hedefler and gene != "general_rule":
+        # Multi-causal canonical (LPA, APOE, ANGPTL4 — coloc.abf no but anchor recovery)
+        if gene in multi_causal_targets and gene != "general_rule":
             return "Tier_1A_anchor_or_canonical"
-        # Tier 1B: abf strong/very_strong + FinnGen CHD pass + cluster shared değil
+        # Tier 1B: abf strong/very_strong + FinnGen CHD pass + cluster not shared
         abf_pass = row.get("abf_decision", "") in ("strong", "very_strong")
         fg_pass = row.get("fg_chd_pass") == True
         cluster_shared = row.get("cluster_decision", "") == "shared_causal_likely"
         F_stat = row.get("F_stat", 0) or 0
-        # F<100 borderline için ek şart: PP.H4 p12=1e-6 stable >= 0.80
+        # Additional requirement for F<100 borderline: PP.H4 p12=1e-6 stable >= 0.80
         f_borderline = F_stat < 100 and F_stat >= 30
         f_too_low = F_stat < 30
         pph4_1e6 = row.get("PPH4_p12_1e-06", 0) or 0
         if abf_pass and fg_pass and not cluster_shared:
             if f_borderline:
-                # F<100 için ek şart: coloc PP.H4 1e-6 stable + FinnGen MI/IHD ek destek
+                # Additional requirement for F<100: coloc PP.H4 1e-6 stable + FinnGen MI/IHD additional support
                 if pph4_1e6 >= 0.80 and (row.get("fg_mi_pass") == True):
                     return "Tier_1B_with_borderline_F"
                 else:
@@ -106,23 +106,23 @@ def main() -> int:
         tier_col.append(assign_tier(r))
     df = df.with_columns(pl.Series("tier", tier_col))
 
-    # Multi-causal canonical eklenenler — fdr listede yoksa manuel
+    # Multi-causal canonical additions — manual if not in the fdr list
     extra_rows = []
-    for g in multi_causal_hedefler:
+    for g in multi_causal_targets:
         if g == "general_rule" or g == "reason":
             continue
         if g not in df["gene"].to_list():
             r = fdr.filter(pl.col("gene") == g)
             if len(r) > 0:
                 continue
-            # FDR'da yoksa atla
+            # Skip if not in FDR
     df_with_tier = df.filter(pl.col("status") == "OK")
 
     df_with_tier.write_csv(OUT_TSV, separator="\t")
 
     # MD raporu
-    md = ["# Faz 4F — Final Tier Table (DRAFT — coloc.susie + deCODE öncesi)\n"]
-    md.append("## Tier sayıları\n")
+    md = ["# Phase 4F — Final Tier Table (DRAFT — before coloc.susie + deCODE)\n"]
+    md.append("## Tier counts\n")
     counts = df_with_tier.group_by("tier").len().sort("len", descending=True)
     md.append("| Tier | n |\n|------|---|")
     for r in counts.iter_rows(named=True):
@@ -170,17 +170,17 @@ def main() -> int:
             )
         md.append("")
 
-    md.append("## Notlar (coloc.susie + deCODE eklenmemiş hali)\n")
-    md.append("- **coloc.susie** (Faz 4B) çalışıyor; sonuçlar gelince LPA/APOE/ANGPTL4 + ambiguous cluster (FES/FURIN) için Tier 1B promotion yapılabilir.")
-    md.append("- **deCODE pQTL** (Faz 4E) henüz çalışmadı; Tier 1B son onay için cross-platform replication değerlendirilecek.")
-    md.append("- F<100 borderline: PP.H4 p12=1e-6 ≥0.80 + FinnGen MI/IHD ek destek olunca Tier 1B (örn. PECAM1 F=40).")
-    md.append("- C1S/C1R unresolved cluster (shared_causal_likely): tek hedef sayılmaz; locus claim yapılır.")
-    md.append("- VAMP5/VAMP8 + CELSR2/SORT1 distinct causal: bağımsız hedef olarak değerlendirilir (gene-level Tier kararı).")
+    md.append("## Notes (state without coloc.susie + deCODE added)\n")
+    md.append("- **coloc.susie** (Phase 4B) is running; once results are available, Tier 1B promotion can be made for LPA/APOE/ANGPTL4 + ambiguous cluster (FES/FURIN).")
+    md.append("- **deCODE pQTL** (Phase 4E) has not run yet; cross-platform replication will be evaluated for final Tier 1B approval.")
+    md.append("- F<100 borderline: Tier 1B when PP.H4 p12=1e-6 ≥0.80 + FinnGen MI/IHD additional support (e.g., PECAM1 F=40).")
+    md.append("- C1S/C1R unresolved cluster (shared_causal_likely): not counted as a single target; a locus claim is made.")
+    md.append("- VAMP5/VAMP8 + CELSR2/SORT1 distinct causal: evaluated as an independent target (gene-level Tier decision).")
 
     OUT_MD.write_text("\n".join(md))
-    print(f"Yazıldı: {OUT_TSV}\n        {OUT_MD}")
+    print(f"Written: {OUT_TSV}\n        {OUT_MD}")
     print()
-    print("=== Tier sayıları ===")
+    print("=== Tier counts ===")
     print(counts)
     return 0
 

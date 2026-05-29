@@ -1,7 +1,7 @@
 """v0.3+ — Regional association plots (locuscompare-style) for Tier 1B candidates + anchors.
 
-Literatür-style figür: ±200 kb (or ±500 kb) pencerede UKB-PPP pQTL ve Aragam CAD
--log10(p) Manhattan + locuscompare scatter.
+Literature-style figure: UKB-PPP pQTL and Aragam CAD -log10(p) Manhattan +
+locuscompare scatter within a ±200 kb (or ±500 kb) window.
 """
 from __future__ import annotations
 
@@ -140,11 +140,11 @@ def main():
     fdr = pl.read_csv(ROOT / "results/mr/phase2/cad_aragam2022_ukbppp_fdr_gene.tsv", separator="\t")
 
     targets = [
-        ("TIMP2", 200, "Figure_5_regional_plot_TIMP2"),     # ⭐ headline — literatür figüründeki gen
+        ("TIMP2", 200, "Figure_5_regional_plot_TIMP2"),     # ⭐ headline — the gene in the literature figure
         ("PCSK9", 200, "Supp_Figure_S5a_regional_PCSK9"),    # anchor exemplar
         ("CELSR2", 200, "Supp_Figure_S5b_regional_CELSR2"),  # 1p13 canonical
         ("APOE", 200, "Supp_Figure_S5c_regional_APOE"),      # multi-causal canonical
-        ("FES", 500, "Supp_Figure_S5d_regional_FES_FURIN"),  # 15q26 cluster — geniş pencere
+        ("FES", 500, "Supp_Figure_S5d_regional_FES_FURIN"),  # 15q26 cluster — wide window
     ]
 
     print("Rendering regional association plots (locuscompare-style)...\n")

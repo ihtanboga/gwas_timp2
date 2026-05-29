@@ -1,14 +1,14 @@
 """Build a DuckDB lookup index of Aragam 2022 CAD primary discovery sumstats.
 
-Akış:
-  1. Aragam zip içinden CAD_GWAS_primary_discovery_meta.tsv stream et.
-  2. DuckDB tablosu: marker (PK), chr, pos_grch37, allele1, allele2, beta,
+Workflow:
+  1. Stream CAD_GWAS_primary_discovery_meta.tsv from the Aragam zip.
+  2. DuckDB table: marker (PK), chr, pos_grch37, allele1, allele2, beta,
      se, p, n_case, n_total, meta_subset.
-  3. Index'ler: marker, (chr, pos_grch37).
+  3. Indexes: marker, (chr, pos_grch37).
 
-Sonuç: data/metadata/aragam2022_lookup.duckdb (~ 1-1.5 GB beklenir).
+Result: data/metadata/aragam2022_lookup.duckdb (~ 1-1.5 GB expected).
 
-Bir kerelik çalıştırılır; Faz 2 her protein için saniyeler içinde lookup yapar.
+Run once; Phase 2 then looks up each protein within seconds.
 """
 from __future__ import annotations
 
@@ -29,13 +29,13 @@ DB_PATH = ROOT / "data/metadata/aragam2022_lookup.duckdb"
 def main() -> int:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     if DB_PATH.exists():
-        print(f"Mevcut DB siliniyor: {DB_PATH}")
+        print(f"Deleting existing DB: {DB_PATH}")
         DB_PATH.unlink()
 
-    # Önce tsv'yi zip'ten çıkar (DuckDB read_csv direkt zip okumuyor)
+    # First extract the tsv from the zip (DuckDB read_csv does not read zip directly)
     extracted = ROOT / "data/raw/aragam_primary_discovery.tsv"
     if not extracted.exists():
-        print(f"TSV ZIP'ten çıkarılıyor → {extracted} (~3.1 GB)...", flush=True)
+        print(f"Extracting TSV from ZIP → {extracted} (~3.1 GB)...", flush=True)
         t0 = time.time()
         with zipfile.ZipFile(ARAGAM_ZIP) as z, z.open(ARAGAM_INNER) as src, open(extracted, "wb") as dst:
             while True:
@@ -43,14 +43,14 @@ def main() -> int:
                 if not chunk:
                     break
                 dst.write(chunk)
-        print(f"  bitti {time.time() - t0:.0f}s, {extracted.stat().st_size/1e9:.2f} GB")
+        print(f"  done {time.time() - t0:.0f}s, {extracted.stat().st_size/1e9:.2f} GB")
 
-    print(f"DuckDB DB oluşturuluyor: {DB_PATH}", flush=True)
+    print(f"Creating DuckDB DB: {DB_PATH}", flush=True)
     con = duckdb.connect(str(DB_PATH))
 
     print("read_csv + CREATE TABLE...", flush=True)
     t0 = time.time()
-    # Aragam README'ye göre kolon tipleri:
+    # Column types per the Aragam README:
     #   MarkerName VARCHAR, CHR INT, BP INT, Allele1 VARCHAR (lowercase),
     #   Allele2 VARCHAR, Freq1 DOUBLE, Effect DOUBLE, StdErr DOUBLE,
     #   P-value DOUBLE, Cases INT, N INT, Meta_analysis VARCHAR
@@ -77,14 +77,14 @@ def main() -> int:
     n = con.sql("SELECT COUNT(*) FROM aragam").fetchone()[0]
     print(f"  table loaded: {n:,} rows  ({time.time() - t0:.0f}s)")
 
-    print("Index'ler oluşturuluyor...", flush=True)
+    print("Creating indexes...", flush=True)
     t0 = time.time()
     con.execute("CREATE UNIQUE INDEX idx_marker ON aragam(marker)")
     con.execute("CREATE INDEX idx_chrpos ON aragam(chr, pos_grch37)")
-    print(f"  indexler bitti  ({time.time() - t0:.0f}s)")
+    print(f"  indexes done  ({time.time() - t0:.0f}s)")
 
     # Sample size summary
-    print("\n=== Tablo özet ===")
+    print("\n=== Table summary ===")
     print(con.sql("SELECT COUNT(*) AS rows, MIN(pos_grch37) AS min_pos, MAX(pos_grch37) AS max_pos FROM aragam").fetchall())
     print(con.sql("SELECT meta_subset, COUNT(*) AS n FROM aragam GROUP BY meta_subset ORDER BY n DESC").fetchall())
     print(con.sql("SELECT chr, COUNT(*) AS n FROM aragam GROUP BY chr ORDER BY chr").fetchall())
@@ -94,7 +94,7 @@ def main() -> int:
     print(f"\nSanity (PCSK9 lead 1:55505647_G_T): {pcsk9}")
 
     con.close()
-    print(f"\nDB hazır: {DB_PATH}  ({DB_PATH.stat().st_size/1e9:.2f} GB)")
+    print(f"\nDB ready: {DB_PATH}  ({DB_PATH.stat().st_size/1e9:.2f} GB)")
     return 0
 
 

@@ -1,14 +1,14 @@
-# Faz 4G — eQTLGen cis-eQTL support (whole blood)
+# Phase 4G — eQTLGen cis-eQTL support (whole blood)
 
-**Aynı lead variant pozisyonunda eQTLGen Phase I (FDR<0.05) cis-eQTL desteği.**
-Aynı yön (z × β_pQTL > 0): ↑mRNA → ↑protein concordance.
-Ters yön: post-translational regulation veya assay artifact ipucu.
+**eQTLGen Phase I (FDR<0.05) cis-eQTL support at the same lead-variant position.**
+Same direction (z × β_pQTL > 0): ↑mRNA → ↑protein concordance.
+Inverse direction: hint of post-translational regulation or assay artefact.
 
-- Test edilen hedef: 27
-- eQTL bulundu: 10
-- Concordant yön (mRNA-protein): 7
+- Targets tested: 27
+- eQTL found: 10
+- Concordant direction (mRNA–protein): 7
 
-| Gene | eQTL z | eQTL p | FDR | N | Concordant? | Yorum |
+| Gene | eQTL z | eQTL p | FDR | N | Concordant? | Comment |
 |------|-------:|-------:|----:|--:|:-----------:|-------|
 | **FES** | +42.1 | 3.27e-310 | 0.00e+00 | 31,172 | ✅ | ↑pQTL & ↑mRNA concordant |
 | TGFB1 | — | — | — | — | — | NO_EQTL_FOR_THIS_GENE_BUT_LOCUS_HAS_OTHER |

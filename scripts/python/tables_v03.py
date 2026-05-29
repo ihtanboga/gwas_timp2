@@ -189,8 +189,8 @@ def main():
     de_acc = pl.read_csv(ROOT / "results/replication/decode/decode_replication_accounting.tsv", separator="\t")
     to_csv_md(de_acc, "Supp_Table_S7_decode_accounting",
                "Supplementary Table S7. deCODE Ferkingstad 2021 cross-platform replication accounting",
-               "Gene-level (manuscript main) and aptamer-level (supplementary detail) ayrımı; "
-               "manuscript ana metinde gene-level sayılar kullanılır.")
+               "Gene-level (manuscript main) versus aptamer-level (supplementary detail) distinction; "
+               "the manuscript main text uses gene-level counts.")
 
     print(f"\nAll tables saved to: {TBL_DIR}")
     return 0

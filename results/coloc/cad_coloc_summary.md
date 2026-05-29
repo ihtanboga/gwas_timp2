@@ -1,11 +1,11 @@
-# Faz 3 — coloc.abf primary sonuçları
+# Phase 3 — coloc.abf primary results
 
 **Priors (collaborator-approved (D003 revised)):** p1=1e-04, p2=1e-04, p12=5e-06
 **Sensitivity p12:** 1e-06, 5e-06, 1e-05, 1e-04
-**Eşikler:** strong = PP.H4 ≥0.80 & H4/H3 ≥5, very strong = PP.H4 ≥0.90 & H4/H3 ≥10
+**Thresholds:** strong = PP.H4 ≥0.80 & H4/H3 ≥5, very strong = PP.H4 ≥0.90 & H4/H3 ≥10
 
-## Sayılar
-- Toplam loci: 136
+## Counts
+- Total loci: 136
 - OK: 136
 - **Strong colocalization (PP.H4 ≥ 0.80 & H4/H3 ≥ 5):** 17
 - **Very strong (PP.H4 ≥ 0.90 & H4/H3 ≥ 10):** 15

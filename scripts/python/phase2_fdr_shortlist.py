@@ -1,11 +1,11 @@
-"""Faz 2A sonrası: BH-FDR + shortlist + special biology flag uygulaması.
+"""After Phase 2A: BH-FDR + shortlist + special biology flag application.
 
 Input: results/mr/phase2/cad_aragam2022_ukbppp_proteome_raw.tsv
 Outputs:
-  - cad_aragam2022_ukbppp_fdr.tsv         (BH q-değerleri eklenmiş)
+  - cad_aragam2022_ukbppp_fdr.tsv         (BH q-values added)
   - cad_aragam2022_ukbppp_shortlist_q10.tsv  (q < 0.10, suggestive+)
   - cad_aragam2022_ukbppp_shortlist_q05.tsv  (q < 0.05, primary positive)
-  - cad_aragam2022_ukbppp_summary.md      (özet rapor)
+  - cad_aragam2022_ukbppp_summary.md      (summary report)
 """
 from __future__ import annotations
 
@@ -40,12 +40,12 @@ def bh_fdr(pvals: list[float]) -> list[float]:
 
 def main() -> int:
     if not RAW.exists():
-        print(f"HATA: {RAW} bulunamadı", file=sys.stderr)
+        print(f"ERROR: {RAW} not found", file=sys.stderr)
         return 1
 
     df = pl.read_csv(RAW, separator="\t")
     n_total = len(df)
-    print(f"Toplam satır: {n_total}")
+    print(f"Total rows: {n_total}")
 
     ok = df.filter(pl.col("status") == "OK").with_columns(
         pl.col("wald_p").cast(pl.Float64),
@@ -54,23 +54,23 @@ def main() -> int:
     )
     print(f"OK status: {len(ok)}")
 
-    # BH-FDR sadece OK olanlar üzerinde (testable evren)
+    # BH-FDR only over OK rows (testable universe)
     pvals = ok["wald_p"].to_list()
     qs = bh_fdr(pvals)
     ok = ok.with_columns(pl.Series("q_bh", qs))
 
-    # Special biology flag iliştir
+    # Attach special biology flag
     flags = yaml.safe_load(SPECIAL.read_text())["special_biology_flags"]
     flag_map = {gene: spec.get("flag", "") for gene, spec in flags.items()}
     ok = ok.with_columns(
         pl.col("gene").map_elements(lambda g: flag_map.get(g, ""), return_dtype=pl.Utf8).alias("special_biology_flag"),
     )
 
-    # FDR tablosu (full OK rows, sorted by q)
+    # FDR table (full OK rows, sorted by q)
     full = ok.sort("q_bh")
     full.write_csv(FDR, separator="\t")
 
-    # Shortlist q<0.10 ve q<0.05
+    # Shortlist q<0.10 and q<0.05
     sh10 = full.filter(pl.col("q_bh") < 0.10)
     sh05 = full.filter(pl.col("q_bh") < 0.05)
     sh10.write_csv(SH_Q10, separator="\t")
@@ -81,14 +81,14 @@ def main() -> int:
 
     # Summary markdown
     md = []
-    md.append("# Faz 2A — UKB-PPP cis-pQTL → Aragam 2022 CAD MR sonuçları")
+    md.append("# Phase 2A — UKB-PPP cis-pQTL → Aragam 2022 CAD MR results")
     md.append("")
-    md.append(f"**Toplam panel proteini:** {n_total}")
+    md.append(f"**Total panel proteins:** {n_total}")
     md.append(f"**OK status (testable):** {len(ok)}")
     md.append(f"**Shortlist q<0.10:** {len(sh10)}")
     md.append(f"**Primary positive q<0.05:** {len(sh05)}")
     md.append("")
-    md.append("## Status dağılımı")
+    md.append("## Status distribution")
     md.append("| status | n |")
     md.append("|--------|---|")
     for r in status_counts.iter_rows(named=True):
@@ -106,10 +106,10 @@ def main() -> int:
             f"| {r['special_biology_flag']} |"
         )
     md.append("")
-    md.append("## Suggestive: q<0.10 (q>=0.05 olan ek)")
+    md.append("## Suggestive: q<0.10 (additional rows with q>=0.05)")
     extra = sh10.filter(pl.col("q_bh") >= 0.05)
     if len(extra) == 0:
-        md.append("_(yok)_")
+        md.append("_(none)_")
     else:
         md.append("| Gene | OR | p | q | Flag |")
         md.append("|------|------|---|---|------|")
@@ -118,7 +118,7 @@ def main() -> int:
                 f"| {r['gene']} | {r['OR']:.3f} | {r['wald_p']:.2e} | {r['q_bh']:.2e} | {r['special_biology_flag']} |"
             )
     md.append("")
-    md.append("## Special biology flag'li hedefler")
+    md.append("## Targets with a special biology flag")
     flagged = full.filter(pl.col("special_biology_flag") != "")
     md.append("| Gene | Flag | OR | p | q |")
     md.append("|------|------|------|---|---|")
@@ -127,23 +127,23 @@ def main() -> int:
             f"| {r['gene']} | {r['special_biology_flag']} | {r['OR']:.3f} | {r['wald_p']:.2e} | {r['q_bh']:.2e} |"
         )
     md.append("")
-    md.append("## Çıktı dosyaları")
-    md.append(f"- `{FDR.relative_to(ROOT)}` (FDR-eklenmiş tüm OK sonuçları)")
+    md.append("## Output files")
+    md.append(f"- `{FDR.relative_to(ROOT)}` (all OK results with FDR added)")
     md.append(f"- `{SH_Q10.relative_to(ROOT)}` (q<0.10 shortlist)")
     md.append(f"- `{SH_Q05.relative_to(ROOT)}` (q<0.05 primary positive)")
     md.append("")
-    md.append("## Sonraki adımlar")
-    md.append("1. q<0.10 shortlist için coloc input prep (Faz 3): full locus UKB-PPP + Aragam ±1 Mb.")
-    md.append("2. deCODE pQTL replication tüm shortlisted için.")
-    md.append("3. FinnGen R12 I9_CHD lookup tüm shortlisted için (UKB-free replication).")
-    md.append("4. eQTLGen + GTEx tissue-specific eQTL desteği.")
-    md.append("5. Special biology flag'li hedefler (IL6R/APOB/LDLR) için pathway-direction yorumu.")
+    md.append("## Next steps")
+    md.append("1. Coloc input prep for the q<0.10 shortlist (Phase 3): full locus UKB-PPP + Aragam ±1 Mb.")
+    md.append("2. deCODE pQTL replication for all shortlisted targets.")
+    md.append("3. FinnGen R12 I9_CHD lookup for all shortlisted targets (UKB-free replication).")
+    md.append("4. eQTLGen + GTEx tissue-specific eQTL support.")
+    md.append("5. Pathway-direction interpretation for targets with a special biology flag (IL6R/APOB/LDLR).")
 
     SUMMARY.write_text("\n".join(md))
-    print(f"Yazıldı: {FDR}, {SH_Q10}, {SH_Q05}, {SUMMARY}")
+    print(f"Written: {FDR}, {SH_Q10}, {SH_Q05}, {SUMMARY}")
     print()
-    print(f"Shortlist q<0.10: {len(sh10)} hedef")
-    print(f"Primary positive q<0.05: {len(sh05)} hedef")
+    print(f"Shortlist q<0.10: {len(sh10)} targets")
+    print(f"Primary positive q<0.05: {len(sh05)} targets")
     return 0
 
 

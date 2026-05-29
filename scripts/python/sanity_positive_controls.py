@@ -1,14 +1,14 @@
 """Sanity-check Wald MR for all UKB-PPP positive control proteins → Aragam 2022 CAD.
 
-Genelleştirilmiş `sanity_pcsk9_cad.py`. Her pozitif kontrol için:
-  1. Protein .tar'ından kendi geninin chr'sini extract et
-  2. cis ±500 kb GRCh38 + p<5e-8 + INFO>=0.8 filtre
-  3. Lead cis-pQTL seç
+Generalized version of `sanity_pcsk9_cad.py`. For each positive control:
+  1. Extract its own gene's chr from the protein .tar
+  2. Filter cis ±500 kb GRCh38 + p<5e-8 + INFO>=0.8
+  3. Select the lead cis-pQTL
   4. Liftover hg38→hg19
-  5. Aragam'da MarkerName lookup
-  6. Allele harmonize, Wald ratio + 95% CI
+  5. Look up MarkerName in Aragam
+  6. Harmonize alleles, Wald ratio + 95% CI
 
-Sonuçları tek TSV'ye yaz: results/mr/pilot/positive_controls_wald_table.tsv
+Write all results to a single TSV: results/mr/pilot/positive_controls_wald_table.tsv
 """
 from __future__ import annotations
 
@@ -32,31 +32,31 @@ CIS_WINDOW = 500_000
 
 # (gene, uniprot, OID, chr, gene_start_hg38, gene_end_hg38, expected_direction, expected_explanation)
 POSITIVES = [
-    ("PCSK9",   "Q8NBP7", "OID20235", "1",  55_039_447, 55_064_852, +1, "PCSK9 inhibitorleri CV event azaltır → ↑PCSK9→↑CAD"),
+    ("PCSK9",   "Q8NBP7", "OID20235", "1",  55_039_447, 55_064_852, +1, "PCSK9 inhibitors reduce CV events → ↑PCSK9→↑CAD"),
     ("LPA",     "P08519", "OID30747", "6", 160_531_482, 160_664_275, +1, "↑Lp(a) → ↑CAD"),
-    ("IL6R",    "P08887", "OID20385", "1", 154_405_193, 154_469_450, +1, "Tocilizumab benzeri IL-6R blokaji koruyucu → ↑IL6R→↑CAD"),
+    ("IL6R",    "P08887", "OID20385", "1", 154_405_193, 154_469_450, +1, "Tocilizumab-like IL-6R blockade is protective → ↑IL6R→↑CAD"),
     ("APOB",    "P04114", "OID30673", "2",  21_001_429,  21_044_073, +1, "↑ApoB → ↑CAD"),
-    ("ANGPTL3", "Q9Y5C1", "OID20407", "1",  62_597_520,  62_606_313, +1, "ANGPTL3 LoF (evinacumab benzeri) lipid+CAD koruyucu → ↑ANGPTL3→↑CAD"),
-    ("ANGPTL4", "Q9BY76", "OID20703", "19",  8_363_289,   8_374_370, -1, "ANGPTL4 LoF CAD-koruyucu → ↑ANGPTL4→↑CAD (yön ↑) — bazıları için karışık; to be reviewed"),
-    ("LDLR",    "P01130", "OID20240", "19", 11_089_462,  11_133_820, -1, "LDLR LoF FH→↑CAD; ↑LDLR plazma→↑LDL receptor activity→↓CAD beklenir → işaret -"),
-    ("SORT1",   "Q99523", "OID20213", "1", 109_309_568, 109_397_918, +1, "SORT1 lipid lokus, ↑sortilin→↑CAD beklenir"),
+    ("ANGPTL3", "Q9Y5C1", "OID20407", "1",  62_597_520,  62_606_313, +1, "ANGPTL3 LoF (evinacumab-like) is lipid+CAD protective → ↑ANGPTL3→↑CAD"),
+    ("ANGPTL4", "Q9BY76", "OID20703", "19",  8_363_289,   8_374_370, -1, "ANGPTL4 LoF is CAD-protective → ↑ANGPTL4→↑CAD (direction ↑) — mixed for some; to be reviewed"),
+    ("LDLR",    "P01130", "OID20240", "19", 11_089_462,  11_133_820, -1, "LDLR LoF FH→↑CAD; ↑LDLR plasma→↑LDL receptor activity→↓CAD expected → sign -"),
+    ("SORT1",   "Q99523", "OID20213", "1", 109_309_568, 109_397_918, +1, "SORT1 lipid locus, ↑sortilin→↑CAD expected"),
 ]
 
 
 def find_tar(gene: str) -> Path:
     cand = list(TAR_DIR.glob(f"{gene}_*.tar"))
     if not cand:
-        raise FileNotFoundError(f"{gene} .tar bulunamadı under {TAR_DIR}")
+        raise FileNotFoundError(f"{gene} .tar not found under {TAR_DIR}")
     return cand[0]
 
 
 def extract_chr_gz(tar_path: Path, gene: str, chrom: str, out_dir: Path) -> Path:
-    """tar içinden discovery_chr{N}_{gene}*.gz dosyasını çıkar; mevcut ise atla."""
+    """Extract the discovery_chr{N}_{gene}*.gz file from the tar; skip if it already exists."""
     out_dir.mkdir(parents=True, exist_ok=True)
     with tarfile.open(tar_path) as t:
         members = [m for m in t.getmembers() if f"discovery_chr{chrom}_{gene}" in m.name]
         if not members:
-            raise RuntimeError(f"chr{chrom} dosyası tar içinde yok: {tar_path.name}")
+            raise RuntimeError(f"chr{chrom} file not present in tar: {tar_path.name}")
         m = members[0]
         target = out_dir / Path(m.name).name
         if not target.exists():
@@ -192,13 +192,13 @@ def main() -> int:
             print(f"  status: {r['status']}")
     df = pl.DataFrame(rows)
     df.write_csv(OUT_TSV, separator="\t")
-    print(f"\nYazıldı: {OUT_TSV}")
+    print(f"\nWritten: {OUT_TSV}")
     print()
-    print("=== Özet ===")
+    print("=== Summary ===")
     n_ok = sum(1 for r in rows if r.get("status") == "OK")
     n_pass = sum(1 for r in rows if r.get("sanity_passed"))
     print(f"OK status: {n_ok}/{len(rows)}")
-    print(f"Sanity passed (yön doğru + p<0.05): {n_pass}/{n_ok}")
+    print(f"Sanity passed (correct direction + p<0.05): {n_pass}/{n_ok}")
     return 0
 
 

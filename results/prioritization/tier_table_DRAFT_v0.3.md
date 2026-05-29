@@ -2,18 +2,18 @@
 
 > **Scope:** Locked v0.3 tier table; companion to the submitted manuscript.
 
-**v0.2 → v0.3 değişiklikleri:**
-- **PDLIM7:** Tier 1B'ye PROMOTE YOK; Tier 2 secondary-endpoint-supportive (primary I9_CHD FinnGen p=0.116, post-hoc promotion yok).
-- **PECAM1:** Tier 1B-borderline'dan **Tier 2 borderline-conflicted**'a düşürüldü (F=40 + deCODE p=0.78 no PASS + SuSiE no_coloc).
+**v0.2 → v0.3 changes:**
+- **PDLIM7:** NO PROMOTION to Tier 1B; Tier 2 secondary-endpoint-supportive (primary I9_CHD FinnGen p=0.116, no post-hoc promotion).
+- **PECAM1:** demoted from Tier 1B-borderline to **Tier 2 borderline-conflicted** (F=40 + deCODE p=0.78 no PASS + SuSiE no_coloc).
 - **PDZK1:** Tier 2 no_finngen_replication (no primary CHD replication; deCODE structurally complex variant).
-- **COL6A3:** Tier 1B underexplored kalır; deCODE durumu manuel fix ile güncellenir (allele-orientation unresolved if structurally complex).
+- **COL6A3:** remains Tier 1B underexplored; deCODE status is updated via manual fix (allele-orientation unresolved if structurally complex).
 - **C1S/C1R:** Tier 2 unresolved complement locus (locus-level claim only).
 - **FES:** Tier 1B with 15q26 cluster flag (FES* notation).
 - **FURIN:** Tier 3 strong-MR/no-coloc 15q26 cluster.
-- **SuSiE LD-FAIL (8 lokus):** explicitly *supportive only*; not used for tier upgrade per D6.
-- **deCODE accounting:** gene-level (manuscript main) + aptamer-level (supp) ayrımı yapıldı.
+- **SuSiE LD-FAIL (8 loci):** explicitly *supportive only*; not used for tier upgrade per D6.
+- **deCODE accounting:** gene-level (manuscript main) + aptamer-level (supp) was separated.
 
-**Tier 1B underexplored kapsamı v0.3:** 8 candidate (FES*, TGFB1, FN1, HYOU1, **TIMP2**, LMOD1, COL6A3, INHBC).
+**Tier 1B underexplored scope v0.3:** 8 candidate (FES*, TGFB1, FN1, HYOU1, **TIMP2**, LMOD1, COL6A3, INHBC).
 **Most-supported candidate:** TIMP2 (4-source convergent).
 
 ## Tier counts (v0.3)
@@ -52,7 +52,7 @@
 | **GALNT2** | 0.920 (0.890–0.951) | 7.72e-05 | 1567 | 0.935 | very_strong_susie | PASS | 3.42e-03 |  |
 | **ANGPTL4** | 0.939 (0.906–0.974) | 1.52e-02 | 1387 | 0.000 | FAIL_LD_mismatch | PASS | — |  |
 
-## Tier 1B — Underexplored candidate targets (deCODE + SuSiE entegre)
+## Tier 1B — Underexplored candidate targets (deCODE + SuSiE integrated)
 
 | Gene | OR (95% CI) | q | F | abf | susie | deCODE | FinnGen CHD p | Notes |
 |------|-------------|---|---|-----|-------|--------|---------------|-------|

@@ -1,17 +1,17 @@
 #!/usr/bin/env Rscript
 # 04_harmonize_sumstats.R
-# Sumstats dosyalarını proje standardına göre harmonize eder.
-# Kurallar: plan.md §7 + config/analysis_params.yml/harmonization
+# Harmonizes sumstats files to the project standard.
+# Rules: plan.md §7 + config/analysis_params.yml/harmonization
 
-# Yapılacaklar:
-#   1. Header oku, column_maps.yml ile eşle.
-#   2. Autosome filtresi.
-#   3. Allele check: A/T-C/G palindromik EAF yoksa veya 0.42-0.58 arasında ise drop.
-#   4. OR -> log(OR) çevrimi.
-#   5. Build belirsizse "manual review" flag.
-#   6. variant_id = chr:pos:effect_allele:other_allele (allele alfabetik sıralı). rsID sakla.
-#   7. HLA + ABO bölgesi flag.
-#   8. Yaz: data/harmonized/<dataset_id>.parquet
+# To do:
+#   1. Read header, map with column_maps.yml.
+#   2. Autosome filter.
+#   3. Allele check: drop A/T-C/G palindromic variants if EAF is missing or between 0.42-0.58.
+#   4. OR -> log(OR) conversion.
+#   5. Flag "manual review" if build is ambiguous.
+#   6. variant_id = chr:pos:effect_allele:other_allele (alleles alphabetically sorted). Keep rsID.
+#   7. Flag HLA + ABO region.
+#   8. Write: data/harmonized/<dataset_id>.parquet
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -23,4 +23,4 @@ suppressPackageStartupMessages({
 })
 
 # TODO: implement
-stop("04_harmonize_sumstats.R: implement after Faz 0.")
+stop("04_harmonize_sumstats.R: implement after Phase 0.")

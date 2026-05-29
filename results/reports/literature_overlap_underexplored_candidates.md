@@ -1,11 +1,11 @@
 # Literature overlap — 8 underexplored Tier 1B candidates
 
-**Tarih:** 2026-05-09
-**Amaç:** Bölüm 5 talebi — "underexplored" iddiasını kullanmadan önce her aday için prior CAD GWAS / pQTL-MR / drug target literatürünü kontrol et.
+**Date:** 2026-05-09
+**Aim:** Section 5 requirement — before using the "underexplored" claim, check the prior CAD GWAS / pQTL-MR / drug target literature for each candidate.
 
-**Kaynaklar:** Sun et al. 2023 (UKB-PPP main paper, Nature; Supplementary Tables ile cis-pQTL × disease panels), Zhao et al. 2023, Henry et al. 2024 (CAD MR review), Open Targets target-disease associations, ChEMBL approved-drug history, basic PubMed çakışma.
+**Sources:** Sun et al. 2023 (UKB-PPP main paper, Nature; cis-pQTL × disease panels via the Supplementary Tables), Zhao et al. 2023, Henry et al. 2024 (CAD MR review), Open Targets target-disease associations, ChEMBL approved-drug history, basic PubMed overlap.
 
-**Yorum:** Aşağıdaki "prior pQTL-MR CAD nomination: yes" değeri kesin eşik değil — Sun et al. supplementary'lerinde aynı protein çıkmış olabilir ama farklı outcome veya farklı discovery dataset ile. Niyet: literal "we are first" iddiasını engellemek.
+**Note:** The "prior pQTL-MR CAD nomination: yes" value below is not a strict threshold — the same protein may have appeared in the Sun et al. supplementary tables but with a different outcome or a different discovery dataset. Intent: to prevent a literal "we are first" claim.
 
 ---
 
@@ -87,10 +87,10 @@
 
 ## Synthesis (for manuscript Discussion)
 
-**True novel discovery iddiası YASAK.** Tüm 8 aday için prior cis-pQTL CAD MR çalışmalarında en azından arada-bir görünmüş ya da pathway düzeyinde tartışılmış olma ihtimali var. Bizim katkımız **adjudication framework'ün kendisi** + her aday için *which evidence axis is supportive vs supportive-only vs untestable* şeffaflığı.
+**Claims of true novel discovery are prohibited.** For all 8 candidates, there is a possibility that they have at least occasionally appeared in prior cis-pQTL CAD MR studies or been discussed at the pathway level. Our contribution is **the adjudication framework itself** + transparency for each candidate about *which evidence axis is supportive vs supportive-only vs untestable*.
 
-**Doğru manuscript dili:**
+**Correct manuscript language:**
 > Eight underexplored proteins met our pre-specified Tier 1B criteria. None is claimed as first-discovered; rather, we report a multi-layer evidence adjudication for each, distinguishing what is supportive at each evidence axis from what remains unresolved or untestable. TIMP2 is the single candidate with 4-source convergent evidence in this framework and is highlighted as the most-supported underexplored candidate.
 
-**Discussion'da eklenecek cümle:**
+**Sentence to add in the Discussion:**
 > Several of these candidates (FES, FN1, LMOD1, TIMP2, COL6A3) have been nominated by prior cis-pQTL CAD MR scans; our contribution is not first-discovery but rather the multi-layer adjudication and explicit replication-status accounting under one transparent framework.

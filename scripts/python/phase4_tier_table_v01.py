@@ -1,12 +1,12 @@
-"""Faz 4F — Final Tier Table DRAFT v0.1 (2026-05-09 düzeltmeleri).
+"""Phase 4F — Final Tier Table DRAFT v0.1 (2026-05-09 corrections).
 
-KRİTİK DİL KURALLARI:
-- "validated novel target" YASAK → "Tier 1B candidate target"
-- "final" YASAK → "DRAFT v0.1"
-- "novel discovery" sadece underexplored kategori için kullanılabilir, anchor/canonical için DEĞİL
-- "deCODE pending" hatırlatması zorunlu
+CRITICAL LANGUAGE RULES:
+- "validated novel target" FORBIDDEN → "Tier 1B candidate target"
+- "final" FORBIDDEN → "DRAFT v0.1"
+- "novel discovery" may only be used for the underexplored category, NOT for anchor/canonical
+- "deCODE pending" reminder is mandatory
 
-Çıktılar:
+Outputs:
   - results/prioritization/tier_table_DRAFT_v0.1.tsv
   - results/prioritization/tier_table_DRAFT_v0.1.md
   - results/prioritization/tier_accounting.tsv  ← denominator reconciliation
@@ -82,7 +82,7 @@ def main() -> int:
         cluster_decision = row.get("cluster_decision", "")
         if gene in {"C1S", "C1R"} and cluster_decision == "shared_causal_likely":
             return "Tier_2_unresolved_locus_complement"
-        # FES + FURIN ambiguous cluster (FES coloc-pass kalsa bile cluster flag taşır)
+        # FES + FURIN ambiguous cluster (carries a cluster flag even if FES remains coloc-pass)
         if gene == "FURIN":
             return "Tier_3_strong_MR_no_coloc_15q26_cluster"
         if gene in borderline:
@@ -96,13 +96,13 @@ def main() -> int:
             abf_pass = row.get("abf_decision", "") in ("strong", "very_strong")
             fg_pass = row.get("fg_chd_pass") == True
             if abf_pass and fg_pass:
-                # FES için ek 15q26 cluster flag
+                # Additional 15q26 cluster flag for FES
                 return "Tier_1B_candidate_underexplored"
             elif abf_pass and not fg_pass:
                 return "Tier_2_no_finngen_replication"
             elif fg_pass and not abf_pass:
                 return "Tier_2_no_coloc"
-        # Genel kural
+        # General rule
         abf_pass = row.get("abf_decision", "") in ("strong", "very_strong")
         fg_pass = row.get("fg_chd_pass") == True
         q_val = row.get("q_bh_gene", 1.0) or 1.0
@@ -145,15 +145,15 @@ def main() -> int:
     # ─────────────────────────── Markdown DRAFT v0.1 ────────────────────────────
     md = []
     md.append("# Tier Table — DRAFT v0.1 — deCODE + coloc.susie pending (LOCKED, NOT FINAL)\n")
-    md.append("> **Rapor durumu:** DRAFT v0.1 LOCKED. 2026-05-09 düzeltme setine göre yazıldı; v0.1 onaylandı.")
-    md.append("> Coloc.susie + deCODE pQTL replication tamamlanmadan **FINAL** sayılmaz; yeni hit eklenmez.")
-    md.append("> Sıradaki amaç: 8–9 güçlü adayı SuSiE + deCODE ile sağlamlaştırmak veya dürüstçe downgrade etmek.\n")
-    md.append("**Kritik dil kuralları:**")
-    md.append("- 'Validated novel target' YASAK; doğru ifade: *MR-coloc-FinnGen supported Tier 1B candidate target; deCODE pending*.")
-    md.append("- Calibration anchors (PCSK9, LPA, IL6R, F2R, ASGR1) novel SAYILMAZ; pipeline kalibrasyonu.")
-    md.append("- Canonical non-novel loci (APOE, ANGPTL4, CELSR2, FGF5, GALNT2) novel SAYILMAZ; bilinen CAD/lipid biology.")
-    md.append("- C1S/C1R locus-level claim ('shared causal complement locus, causal gene unresolved'); ayrı drug target SAYILMAZ.")
-    md.append("- FES + 15q26 FES/FURIN cluster flag taşır; multi-protein review pending.\n")
+    md.append("> **Report status:** DRAFT v0.1 LOCKED. Written according to the 2026-05-09 correction set; v0.1 approved.")
+    md.append("> Not counted as **FINAL** until coloc.susie + deCODE pQTL replication is complete; no new hits are added.")
+    md.append("> Next aim: consolidate the 8–9 strong candidates with SuSiE + deCODE, or honestly downgrade them.\n")
+    md.append("**Critical language rules:**")
+    md.append("- 'Validated novel target' FORBIDDEN; correct phrasing: *MR-coloc-FinnGen supported Tier 1B candidate target; deCODE pending*.")
+    md.append("- Calibration anchors (PCSK9, LPA, IL6R, F2R, ASGR1) are NOT counted as novel; pipeline calibration.")
+    md.append("- Canonical non-novel loci (APOE, ANGPTL4, CELSR2, FGF5, GALNT2) are NOT counted as novel; known CAD/lipid biology.")
+    md.append("- C1S/C1R locus-level claim ('shared causal complement locus, causal gene unresolved'); NOT counted as a separate drug target.")
+    md.append("- FES carries the 15q26 FES/FURIN cluster flag; multi-protein review pending.\n")
 
     md.append("## Tier accounting (denominator reconciliation)\n")
     md.append("| Step | n |\n|------|---|")
@@ -187,16 +187,16 @@ def main() -> int:
 
     # Tier 1A — canonical
     md.append("## Tier 1A — Canonical non-novel loci (5)\n")
-    md.append("Bilinen CAD/lipid/BP biology; target-level support; **NOT counted as novel discovery**.\n")
-    md.append("Coloc.abf no_coloc / PP.H3 dominant → single-causal coloc.abf limitasyonu olarak yorumlanır; coloc.susie sonrası reassess.\n")
+    md.append("Known CAD/lipid/BP biology; target-level support; **NOT counted as novel discovery**.\n")
+    md.append("Coloc.abf no_coloc / PP.H3 dominant → interpreted as a single-causal coloc.abf limitation; reassess after coloc.susie.\n")
     sub = df.filter(pl.col("gene").is_in(canonical))
-    md.append("| Gene | OR (95% CI) | q | F | abf decision | abf PP.H4 | FinnGen CHD p | Notlar |")
+    md.append("| Gene | OR (95% CI) | q | F | abf decision | abf PP.H4 | FinnGen CHD p | Notes |")
     md.append("|------|-------------|---|---|--------------|----------:|--------------:|--------|")
     notes_canonical = {
-        "APOE": "kanonik lipid/CAD/Alzheimer; multi-causal locus",
+        "APOE": "canonical lipid/CAD/Alzheimer; multi-causal locus",
         "ANGPTL4": "LoF protective (clinical anchor support); coloc.abf no_coloc",
-        "CELSR2": "1p13 SORT1/CELSR2/PSRC1 kanonik CAD lokus; distinct causal vs SORT1",
-        "FGF5": "BP locus, CAD ile bilinen ilişki",
+        "CELSR2": "1p13 SORT1/CELSR2/PSRC1 canonical CAD locus; distinct causal vs SORT1",
+        "FGF5": "BP locus, known association with CAD",
         "GALNT2": "lipid GWAS hit",
     }
     for r in sub.iter_rows(named=True):
@@ -217,8 +217,8 @@ def main() -> int:
 
     # Tier 1B candidate (underexplored)
     md.append("## Tier 1B — MR-coloc-FinnGen supported candidate targets (deCODE pending)\n")
-    md.append("Underexplored kardiyovasküler hedef adayları. **'Validated novel' DEĞİL, 'candidate'.**\n")
-    md.append("Final onay için deCODE cross-platform replication ve coloc.susie sonuçları bekleniyor.\n")
+    md.append("Underexplored cardiovascular candidate targets. **'candidate', NOT 'validated novel'.**\n")
+    md.append("deCODE cross-platform replication and coloc.susie results are awaited for final approval.\n")
     sub = df.filter(pl.col("tier") == "Tier_1B_candidate_underexplored").sort("q_bh_gene")
     md.append("| Gene | OR (95% CI) | q | F | abf PP.H4 | abf p12=1e-6 stable | FinnGen CHD p | Cluster flag |")
     md.append("|------|-------------|---|---|----------:|--------------------:|--------------:|--------------|")
@@ -244,13 +244,13 @@ def main() -> int:
     md.append("")
 
     # Borderline F
-    md.append("## Tier 1B-borderline (F<100, ekstra evidence pass)\n")
-    md.append("> **PECAM1 not:** F=40 olmasına rağmen PP.H4 stable + FinnGen p çok güçlü olduğu için Tier 1B-borderline kabul edildi.")
-    md.append("> v0.1 kararı: deCODE/eQTL gelmeden **ana 'discovery highlight' olarak tek başına öne çıkarma**.\n")
+    md.append("## Tier 1B-borderline (F<100, extra evidence pass)\n")
+    md.append("> **PECAM1 note:** despite F=40, accepted as Tier 1B-borderline because PP.H4 stable + FinnGen p very strong.")
+    md.append("> v0.1 decision: **do not single it out as a main 'discovery highlight'** before deCODE/eQTL are available.\n")
     sub = df.filter(pl.col("tier") == "Tier_1B_borderline_F")
     if len(sub) > 0:
-        md.append("F=30–100 için D17 instrument_strength_tier_policy kuralı: PP.H4 p12=1e-6 ≥0.80 + FinnGen replication.\n")
-        md.append("| Gene | F | OR | abf PP.H4 | abf p12=1e-6 | FinnGen CHD p | Notlar |")
+        md.append("D17 instrument_strength_tier_policy rule for F=30–100: PP.H4 p12=1e-6 ≥0.80 + FinnGen replication.\n")
+        md.append("| Gene | F | OR | abf PP.H4 | abf p12=1e-6 | FinnGen CHD p | Notes |")
         md.append("|------|---|------|----------:|-------------:|--------------:|--------|")
         for r in sub.iter_rows(named=True):
             try:
@@ -263,14 +263,14 @@ def main() -> int:
             except (ValueError, TypeError):
                 fg_str = "—"
             md.append(f"| **{r['gene']}** | {r['F_stat']:.0f} | {r['OR']:.3f} | "
-                       f"{r['abf_pph4']:.3f} | {pph4_1e6} | {fg_str} | F borderline notu |")
+                       f"{r['abf_pph4']:.3f} | {pph4_1e6} | {fg_str} | F borderline note |")
     md.append("")
 
     # Unresolved locus
-    md.append("## Tier 2 — Unresolved locus-level signals (gene-level claim YASAK)\n")
+    md.append("## Tier 2 — Unresolved locus-level signals (gene-level claim FORBIDDEN)\n")
     sub = df.filter(pl.col("tier") == "Tier_2_unresolved_locus_complement")
     md.append("### 12 — C1S + C1R complement locus (shared_causal_likely)\n")
-    md.append("Bu lokus için target claim **gene-level değil locus-level**. Methods'ta:")
+    md.append("For this locus the target claim is **locus-level, not gene-level**. In Methods:")
     md.append("> *Shared causal complement locus at chromosome 12; causal gene unresolved (C1S vs C1R; pQTL-pQTL coloc PP.H4=0.995). Reported as a locus-level signal pending SuSiE/conditional analysis.*\n")
     if len(sub) > 0:
         md.append("| Gene | OR | q | abf PP.H4 | FinnGen CHD p |")
@@ -284,26 +284,26 @@ def main() -> int:
     md.append("")
 
     md.append("### 15q26 — FES + FURIN cluster (FES coloc-pass; FURIN strong_MR_no_coloc)\n")
-    md.append("**FES Tier 1B candidate** olarak listelenir AMA cluster flag taşır.")
-    md.append("**FURIN Tier 3** (strong_MR_no_coloc); SuSiE/conditional gerekli.\n")
+    md.append("**FES** is listed as a **Tier 1B candidate** BUT carries a cluster flag.")
+    md.append("**FURIN Tier 3** (strong_MR_no_coloc); SuSiE/conditional required.\n")
 
-    # Tier 3 özetleri
-    md.append("## Tier 3 özet sayıları\n")
-    md.append("| Tier 3 alt-kategori | n |\n|---------------------|---|")
+    # Tier 3 summaries
+    md.append("## Tier 3 summary counts\n")
+    md.append("| Tier 3 sub-category | n |\n|---------------------|---|")
     for r in counts.filter(pl.col("tier").str.starts_with("Tier_3")).iter_rows(named=True):
         md.append(f"| {r['tier']} | {r['len']} |")
     md.append("")
 
-    md.append("## Story framing (v0.1 dil rehberi)\n")
-    md.append("> *'Sert filtrelerden geçen kardiyovasküler protein hedefleri için güvenilir adjudication framework + birkaç güçlü underexplored aday.'*\n")
-    md.append("DEĞİL: *'çok sayıda yeni hedef bulduk'*.\n")
-    md.append("## Mail durumu\n")
-    md.append("**Şu an mail GÖNDERİLMEZ.** coloc.susie + deCODE + denominator reconciliation bittikten sonra konsolide mail.")
+    md.append("## Story framing (v0.1 language guide)\n")
+    md.append("> *'A credible sequential evidence adjudication framework for cardiovascular protein targets that pass stringent filters + a few strong underexplored candidates.'*\n")
+    md.append("NOT: *'we found a large number of new targets'*.\n")
+    md.append("## Email status\n")
+    md.append("**No email is sent at this time.** Consolidated email after coloc.susie + deCODE + denominator reconciliation are complete.")
 
     OUT_MD.write_text("\n".join(md))
-    print(f"Yazıldı:\n  {OUT_TSV}\n  {OUT_MD}\n  {OUT_ACCOUNTING}")
+    print(f"Written:\n  {OUT_TSV}\n  {OUT_MD}\n  {OUT_ACCOUNTING}")
     print()
-    print("=== Tier sayıları (DRAFT v0.1) ===")
+    print("=== Tier counts (DRAFT v0.1) ===")
     print(counts)
     return 0
 
